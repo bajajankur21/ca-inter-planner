@@ -83,9 +83,9 @@ onChange('backup-import', async (el) => {
   if (!file) return;
   if (!confirm('Restoring replaces everything currently in the planner, including on your other devices if you are signed in. Continue?')) return;
   try {
-    store.importJson(await file.text());
+    const repairs = store.importJson(await file.text());
     rebuildFocusRoom();
-    toast('Backup restored');
+    toast(repairs ? `Backup restored. ${repairs} unsafe value${repairs === 1 ? ' was' : 's were'} repaired or removed.` : 'Backup restored');
   } catch {
     toast('That file is not a CA Inter HQ backup.');
   }

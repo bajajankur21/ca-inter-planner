@@ -1,5 +1,6 @@
 // Single source of truth. Everything lives in one localStorage key, so a task typed once shows up on every page.
-import { toast } from './util.js';
+import { toast, uid } from './util.js';
+import { sanitizeState } from './sanitize.js';
 
 const KEY = 'ca-inter-hq-v1';
 // Too big for the cloud document (vision images are data URLs), so these stay on the device that added them.
@@ -41,18 +42,23 @@ function defaults() {
   };
 }
 
-/** Defaults first, saved data on top: new settings appear without wiping old data. */
-function hydrate(raw) {
+/**
+ * Defaults first, saved data on top (new settings appear without wiping old data), then the safety checks.
+ * Every way data gets in (this browser, the cloud copy, a backup file) comes through here.
+ */
+function hydrateChecked(raw) {
   const base = defaults();
-  if (!raw || typeof raw !== 'object') return base;
-  return {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { state: base, repairs: 0 };
+  const merged = {
     ...base,
     ...raw,
     profile: { ...base.profile, ...raw.profile },
     timer: { ...base.timer, ...raw.timer },
     papers: Array.isArray(raw.papers) && raw.papers.length ? raw.papers : base.papers,
   };
+  return sanitizeState(merged, base, uid);
 }
+const hydrate = (raw) => hydrateChecked(raw).state;
 
 function load() {
   try {
@@ -145,14 +151,17 @@ export const store = {
     return JSON.stringify({ app: 'ca-inter-hq', exportedAt: new Date().toISOString(), data }, null, 2);
   },
 
+  /** Replace everything with a backup file. Returns how many unsafe values had to be repaired (0 for a real backup). */
   importJson(text) {
     const parsed = JSON.parse(text);
     const data = parsed?.app === 'ca-inter-hq' ? parsed.data : parsed;
     if (!data || !Array.isArray(data.tasks) || !Array.isArray(data.papers)) throw new Error('Not a CA Inter HQ backup');
-    state = hydrate(data);
+    const { state: checked, repairs } = hydrateChecked(data);
+    state = checked;
     persist();
     edited();
     notify();
+    return repairs;
   },
 
   reset() {
