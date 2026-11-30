@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Content-Security-Policy: only this site's code, Google Fonts, and Google's Firebase + sign-in code may load.
+     No inline scripts exist, so script-src stays strict. 'unsafe-inline' is for STYLE attributes only (progress rings
+     and bars set style="--p:..."); img-src/font-src still stop CSS from fetching anything outside. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://ca-inter-hq.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf8f3">
 <meta name="description" content="A cosy CA Inter study planner: daily, weekly and monthly plans, habits, goals, a revision tracker and an owl that keeps you focused.">

@@ -152,3 +152,6 @@ textarea.field{resize:vertical;min-height:72px}
   .toast{left:12px;right:12px;bottom:84px}
 }
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Shown instead of the app when another site frames it (js/frameGuard.js) */
+.framed{padding:32px;font:16px/1.5 system-ui,sans-serif}

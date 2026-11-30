@@ -1,4 +1,5 @@
 // Boot: routing, header, mobile drawer, re-render on every store change.
+import './frameGuard.js'; // first: refuses to start inside another site's frame
 import { $, $$, onAction, wireActions, fmt, todayKey } from './util.js';
 import { store } from './store.js';
 import { setRenderer } from './router.js';
