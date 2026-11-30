@@ -26,20 +26,20 @@ function filtered() {
   return store.state.tasks.filter(rules[view.trackerFilter]).sort((a, b) => a.date.localeCompare(b.date) || byTime(a, b));
 }
 
-const cb = (t, flag, label) => `<input type="checkbox" data-change="task-flag" data-flag="${flag}" data-id="${t.id}" ${t[flag] ? 'checked' : ''} aria-label="${label}: ${esc(t.title)}">`;
+const cb = (t, flag, label) => `<input type="checkbox" data-change="task-flag" data-flag="${esc(flag)}" data-id="${esc(t.id)}" ${t[flag] ? 'checked' : ''} aria-label="${esc(label)}: ${esc(t.title)}">`;
 
 function row(t) {
-  return `<tr class="prio-${t.priority}${t.done ? ' done' : ''}">
+  return `<tr class="prio-${esc(t.priority)}${t.done ? ' done' : ''}">
     <td>${cb(t, 'done', 'Done')}</td>
     <td>${fmt(t.date, { day: 'numeric', month: 'short' })}</td>
     <td>${fmtTime(t.from)}</td><td>${fmtTime(t.to)}</td>
-    <td class="wide"><button class="linklike" data-act="task-edit" data-id="${t.id}">${esc(t.title)}</button>${isOverdue(t, Date.now()) ? ` <span class="tag late">Overdue</span> <button class="btn small" data-act="task-reschedule" data-id="${t.id}">Reschedule</button>` : ''}</td>
+    <td class="wide"><button class="linklike" data-act="task-edit" data-id="${esc(t.id)}">${esc(t.title)}</button>${isOverdue(t, Date.now()) ? ` <span class="tag late">Overdue</span> <button class="btn small" data-act="task-reschedule" data-id="${esc(t.id)}">Reschedule</button>` : ''}</td>
     <td>${t.paper ? `<span class="tag">${esc(paperShort(t.paper))}</span>` : ''}</td>
     <td>${esc(t.type || '')}</td>
     <td>${cb(t, 'top3', 'Top 3')}</td>
     <td>${cb(t, 'event', 'Show on calendar')}</td>
-    <td><span class="dot"></span> <select class="mini" data-change="task-flag" data-flag="priority" data-id="${t.id}" aria-label="Priority">${options(PRIORITIES, t.priority)}</select></td>
-    <td><button class="icon-btn" data-act="task-del" data-id="${t.id}" aria-label="Delete ${esc(t.title)}">${icon('x')}</button></td>
+    <td><span class="dot"></span> <select class="mini" data-change="task-flag" data-flag="priority" data-id="${esc(t.id)}" aria-label="Priority">${options(PRIORITIES, t.priority)}</select></td>
+    <td><button class="icon-btn" data-act="task-del" data-id="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">${icon('x')}</button></td>
   </tr>`;
 }
 
@@ -53,11 +53,11 @@ function logs() {
   return `
   <div class="card s5"><h3>Mood &amp; sleep log</h3>
     ${mood.length ? `<div class="tablewrap"><table class="tbl"><thead><tr><th>Date</th><th>Wake</th><th>Bed</th><th>Mood</th></tr></thead><tbody>
-      ${mood.map(([k, d]) => `<tr><td><button class="linklike" data-act="open-day" data-date="${k}">${fmt(k, { day: 'numeric', month: 'short' })}</button></td><td>${fmtTime(d.wake)}</td><td>${fmtTime(d.bed)}</td><td>${esc(d.mood)}</td></tr>`).join('')}
+      ${mood.map(([k, d]) => `<tr><td><button class="linklike" data-act="open-day" data-date="${esc(k)}">${fmt(k, { day: 'numeric', month: 'short' })}</button></td><td>${fmtTime(d.wake)}</td><td>${fmtTime(d.bed)}</td><td>${esc(d.mood)}</td></tr>`).join('')}
     </tbody></table></div>` : empty('Fill mood, wake and bed time on the daily planner.')}
   </div>
   <div class="card s4"><h3>Daily notes</h3>
-    ${notes.length ? `<div class="list">${notes.map(([k, d]) => `<div class="item"><button class="linklike tag" data-act="open-day" data-date="${k}">${fmt(k, { day: 'numeric', month: 'short' })}</button><span class="grow">${esc(d.notes)}${d.wins ? `<br><small class="muted">Win: ${esc(d.wins)}</small>` : ''}</span></div>`).join('')}</div>` : empty('Notes from the daily planner show up here.')}
+    ${notes.length ? `<div class="list">${notes.map(([k, d]) => `<div class="item"><button class="linklike tag" data-act="open-day" data-date="${esc(k)}">${fmt(k, { day: 'numeric', month: 'short' })}</button><span class="grow">${esc(d.notes)}${d.wins ? `<br><small class="muted">Win: ${esc(d.wins)}</small>` : ''}</span></div>`).join('')}</div>` : empty('Notes from the daily planner show up here.')}
   </div>
   <div class="card s3"><h3>Glasses (7 days)</h3>
     <div class="waterlog">${water.map(([k, d]) => `<div class="wl"><span>${fmt(k, { weekday: 'narrow' })}</span><div class="wl-bar"><i style="height:${Math.min(100, (d.water / target) * 100)}%"></i></div><b>${d.water}</b></div>`).join('')}</div>
@@ -71,7 +71,7 @@ export function render(el) {
   <div class="card">
     <h3>Quick add</h3>
     <form class="quickadd" id="quickAdd">
-      <input class="field" type="date" name="date" value="${todayKey()}" required aria-label="Date">
+      <input class="field" type="date" name="date" value="${esc(todayKey())}" required aria-label="Date">
       <input class="field" type="time" name="from" aria-label="From">
       <input class="field" type="time" name="to" aria-label="To">
       <input class="field qa-title" name="title" placeholder="Task, e.g. Revise GST registration" required aria-label="Task">
@@ -83,7 +83,7 @@ export function render(el) {
       <button class="btn primary">${icon('plus')} Add</button>
     </form>
   </div>
-  <div class="sect"><div class="seg" role="group" aria-label="Filter tasks">${FILTERS.map(([k, l]) => `<button class="${view.trackerFilter === k ? 'sel' : ''}" data-act="tracker-filter" data-k="${k}" aria-pressed="${view.trackerFilter === k}">${l}</button>`).join('')}</div>
+  <div class="sect"><div class="seg" role="group" aria-label="Filter tasks">${FILTERS.map(([k, l]) => `<button class="${view.trackerFilter === k ? 'sel' : ''}" data-act="tracker-filter" data-k="${esc(k)}" aria-pressed="${view.trackerFilter === k}">${l}</button>`).join('')}</div>
     <span class="muted">${list.length} task${list.length === 1 ? '' : 's'}</span></div>
   <div class="card">${list.length ? `<div class="tablewrap"><table class="tbl tracker">
     <thead><tr><th>Done</th><th>Date</th><th>From</th><th>To</th><th>Task</th><th>Paper</th><th>Type</th><th>Top 3</th><th>Calendar</th><th>Priority</th><th><span class="sr-only">Delete</span></th></tr></thead>

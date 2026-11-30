@@ -31,7 +31,7 @@ function heroHtml() {
 function weekStrip(today) {
   return weekDays(today, store.state.profile.weekStart).map((d) => {
     const list = tasksOn(d);
-    return `<button class="calday${d === today ? ' today' : ''}" data-act="open-day" data-date="${d}">
+    return `<button class="calday${d === today ? ' today' : ''}" data-act="open-day" data-date="${esc(d)}">
       <span>${fmt(d, { weekday: 'short' })}</span><b>${fmt(d, { day: 'numeric' })}</b>
       <small>${list.length ? `${doneCount(list)}/${list.length}` : ''}</small></button>`;
   }).join('');
@@ -71,13 +71,13 @@ export function render(el) {
       <div class="list">${top3.length ? top3.map((t) => taskRow(t)).join('') : empty('Pick the three things that would make today a win.')}</div>
       <div class="addrow"><input class="field" id="quickTop3" placeholder="Add a top priority for today..." aria-label="New top priority"><button data-act="quick-top3" aria-label="Add">${icon('plus')}</button></div>
     </div>
-    <div class="card s7"><div class="spread"><h3>Today's schedule</h3><button class="btn" data-act="open-day" data-date="${today}">Open daily planner</button></div>
+    <div class="card s7"><div class="spread"><h3>Today's schedule</h3><button class="btn" data-act="open-day" data-date="${esc(today)}">Open daily planner</button></div>
       <div class="list">${tt.length ? tt.map((t) => taskRow(t)).join('') : empty('Nothing planned yet. Add a task from the + button above.')}</div>
     </div>
 
     <div class="card s4"><h3>This week</h3><div class="weekstrip">${weekStrip(today)}</div></div>
     <div class="card s4"><div class="spread"><h3>Habit check-in</h3><a class="btn" href="#habits">Tracker</a></div>
-      <div class="list">${habits.length ? habits.slice(0, 6).map((h) => `<label class="item"><input type="checkbox" data-change="habit-today" data-id="${h.id}" ${h.days.includes(today) ? 'checked' : ''}><span class="grow">${esc(h.name)}</span><span class="time">${icon('flame')} ${streak(h.days)}</span></label>`).join('') : empty('Add habits in the habit tracker to check in here.')}</div>
+      <div class="list">${habits.length ? habits.slice(0, 6).map((h) => `<label class="item"><input type="checkbox" data-change="habit-today" data-id="${esc(h.id)}" ${h.days.includes(today) ? 'checked' : ''}><span class="grow">${esc(h.name)}</span><span class="time">${icon('flame')} ${streak(h.days)}</span></label>`).join('') : empty('Add habits in the habit tracker to check in here.')}</div>
     </div>
     <div class="card s4"><h3>Focus corner</h3>${owlCorner()}</div>
 

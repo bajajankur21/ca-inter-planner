@@ -83,15 +83,15 @@ const ICONS = {
   edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
 };
 export const icon = (name, label = '') =>
-  `<svg class="i" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><path d="${ICONS[name]}"/></svg>`;
+  `<svg class="i" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><path d="${esc(ICONS[name])}"/></svg>`;
 
 // ---------- small render helpers ----------
 /** Dashboard KPI tile: a donut plus a big number and a caption. */
 export const kpiCard = (ringHtml, big, small) => `<div class="card s3 kpi-card"><div class="metric">${ringHtml}<div><strong>${big}</strong><small>${small}</small></div></div></div>`;
 export const ring = (p, label, { color = '', big = false } = {}) =>
-  `<div class="ring${big ? ' big' : ''}" style="--p:${clamp(p, 0, 100)}${color ? `;--c:${color}` : ''}" data-label="${esc(label)}" role="img" aria-label="${esc(label)}"></div>`;
+  `<div class="ring${big ? ' big' : ''}" style="--p:${clamp(p, 0, 100)}${esc(color ? `;--c:${color}` : '')}" data-label="${esc(label)}" role="img" aria-label="${esc(label)}"></div>`;
 export const bar = (p, color = '') =>
-  `<div class="progress" role="progressbar" aria-valuenow="${clamp(p, 0, 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${clamp(p, 0, 100)}%${color ? `;background:${color}` : ''}"></i></div>`;
+  `<div class="progress" role="progressbar" aria-valuenow="${clamp(p, 0, 100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${clamp(p, 0, 100)}%${esc(color ? `;background:${color}` : '')}"></i></div>`;
 export const barRow = (label, p, color = '', right = `${p}%`) =>
   `<div class="barrow"><span>${esc(label)}</span>${bar(p, color)}<b>${esc(right)}</b></div>`;
 export const empty = (msg) => `<div class="empty">${esc(msg)}</div>`;
@@ -102,10 +102,10 @@ export const options = (pairs, selected) =>
 export function field({ label, name, type = 'text', value = '', choices = [], required = false, placeholder = '', attrs = '' }) {
   const req = required ? 'required' : '';
   const ph = placeholder ? `placeholder="${esc(placeholder)}"` : '';
-  if (type === 'checkbox') return `<label class="check"><input type="checkbox" name="${name}" ${value ? 'checked' : ''} ${attrs}> ${esc(label)}</label>`;
-  if (type === 'select') return `<label class="lbl">${esc(label)}<select class="field" name="${name}" ${attrs}>${options(choices, value)}</select></label>`;
-  if (type === 'textarea') return `<label class="lbl">${esc(label)}<textarea class="field" name="${name}" ${ph} ${req} ${attrs}>${esc(value)}</textarea></label>`;
-  return `<label class="lbl">${esc(label)}<input class="field" type="${type}" name="${name}" value="${esc(value)}" ${ph} ${req} ${attrs}></label>`;
+  if (type === 'checkbox') return `<label class="check"><input type="checkbox" name="${esc(name)}" ${value ? 'checked' : ''} ${attrs}> ${esc(label)}</label>`;
+  if (type === 'select') return `<label class="lbl">${esc(label)}<select class="field" name="${esc(name)}" ${attrs}>${options(choices, value)}</select></label>`;
+  if (type === 'textarea') return `<label class="lbl">${esc(label)}<textarea class="field" name="${esc(name)}" ${ph} ${req} ${attrs}>${esc(value)}</textarea></label>`;
+  return `<label class="lbl">${esc(label)}<input class="field" type="${esc(type)}" name="${esc(name)}" value="${esc(value)}" ${ph} ${req} ${attrs}></label>`;
 }
 
 // ---------- toast ----------

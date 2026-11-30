@@ -23,11 +23,11 @@ function heroHtml() {
 }
 
 function habitItem(h, today) {
-  const name = esc(h.name);
-  const pause = `<button class="icon-btn" data-act="habit-pause" data-id="${h.id}" aria-pressed="${Boolean(h.paused)}" aria-label="${h.paused ? 'Resume' : 'Pause'} ${name}">${icon(h.paused ? 'right' : 'moon')}</button>`;
-  if (h.paused) return `<div class="item muted-item"><span class="grow">${name}</span><span class="tag">Paused</span>${pause}</div>`;
-  return `<label class="item"><input type="checkbox" data-change="habit-today" data-id="${h.id}" ${h.days.includes(today) ? 'checked' : ''}>
-    <span class="grow">${name}</span><span class="time">${plural(sundaysDone(h), 'Sunday')}</span>${pause}</label>`;
+  const nameHtml = esc(h.name);
+  const pause = `<button class="icon-btn" data-act="habit-pause" data-id="${esc(h.id)}" aria-pressed="${Boolean(h.paused)}" aria-label="${h.paused ? 'Resume' : 'Pause'} ${nameHtml}">${icon(h.paused ? 'right' : 'moon')}</button>`;
+  if (h.paused) return `<div class="item muted-item"><span class="grow">${nameHtml}</span><span class="tag">Paused</span>${pause}</div>`;
+  return `<label class="item"><input type="checkbox" data-change="habit-today" data-id="${esc(h.id)}" ${h.days.includes(today) ? 'checked' : ''}>
+    <span class="grow">${nameHtml}</span><span class="time">${plural(sundaysDone(h), 'Sunday')}</span>${pause}</label>`;
 }
 
 /** The last 7 days, computed once for the donuts and the review card. */
@@ -51,9 +51,9 @@ function weekAhead(today) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i + 1));
   return `<div class="weekstrip">${days.map((d) => {
     const n = tasksOn(d).length;
-    return `<button class="calday" data-act="open-day" data-date="${d}"><span>${fmt(d, { weekday: 'short' })}</span><b>${fmt(d, { day: 'numeric' })}</b><small>${n || ''}</small></button>`;
+    return `<button class="calday" data-act="open-day" data-date="${esc(d)}"><span>${fmt(d, { weekday: 'short' })}</span><b>${fmt(d, { day: 'numeric' })}</b><small>${n || ''}</small></button>`;
   }).join('')}</div>
-  <div class="row mt"><button class="btn" data-act="task-new" data-date="${days[0]}">${icon('plus')} Plan ${fmt(days[0], { weekday: 'long' })}</button></div>`;
+  <div class="row mt"><button class="btn" data-act="task-new" data-date="${esc(days[0])}">${icon('plus')} Plan ${fmt(days[0], { weekday: 'long' })}</button></div>`;
 }
 
 function ideasHtml() {

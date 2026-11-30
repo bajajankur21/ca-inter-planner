@@ -1,4 +1,6 @@
 // The study owl: an SVG character with moods. It sleeps until a session starts, then watches you.
+import { esc } from './util.js';
+
 const owls = new Set();
 let pointer = null;
 let frame = 0;
@@ -13,7 +15,7 @@ const eye = (side, cx, id) => `
   </g>`;
 
 const markup = (id, label) => `
-<svg class="owl" viewBox="0 0 200 232" data-state="sleep" role="button" tabindex="0" aria-label="${label}">
+<svg class="owl" viewBox="0 0 200 232" data-state="sleep" role="button" tabindex="0" aria-label="${esc(label)}">
   <defs>
     <clipPath id="${id}-l"><circle cx="72" cy="92" r="22"/></clipPath>
     <clipPath id="${id}-r"><circle cx="128" cy="92" r="22"/></clipPath>

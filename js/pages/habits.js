@@ -19,20 +19,20 @@ function habitCell(h, d, today) {
   if (sundayOnly && !isSunday(d)) return '<span class="hcell off" aria-hidden="true"></span>';
   const on = h.days.includes(d);
   const rest = !sundayOnly && isSunday(d);
-  const label = `${esc(h.name)} on ${fmt(d, { day: 'numeric', month: 'short' })}${rest ? ', Sunday, optional' : ''}`;
-  return `<button class="hcell${on ? ' on' : ''}${d === today ? ' today' : ''}${rest ? ' rest' : ''}" data-act="habit-mark" data-id="${h.id}" data-date="${d}" ${d > today ? 'disabled' : ''} aria-pressed="${on}" aria-label="${label}">${on ? icon('check') : ''}</button>`;
+  const labelHtml = `${esc(h.name)} on ${fmt(d, { day: 'numeric', month: 'short' })}${rest ? ', Sunday, optional' : ''}`;
+  return `<button class="hcell${on ? ' on' : ''}${d === today ? ' today' : ''}${rest ? ' rest' : ''}" data-act="habit-mark" data-id="${esc(h.id)}" data-date="${esc(d)}" ${d > today ? 'disabled' : ''} aria-pressed="${esc(on)}" aria-label="${labelHtml}">${on ? icon('check') : ''}</button>`;
 }
 
 function habitRow(h, weeks, today) {
   const sundayOnly = isSundayHabit(h);
-  const name = esc(h.name);
+  const nameHtml = esc(h.name);
   const badge = sundayOnly ? `<span class="tag">Sun</span> <span class="time">${plural(sundaysDone(h), 'Sunday')}</span>` : `<span class="time">${icon('flame')} ${streak(h.days)}</span>`;
-  const pause = sundayOnly ? `<button class="icon-btn" data-act="habit-pause" data-id="${h.id}" aria-pressed="${Boolean(h.paused)}" aria-label="${h.paused ? 'Resume' : 'Pause'} ${name}" title="${h.paused ? 'Paused: resume' : 'Pause this Sunday habit'}">${icon(h.paused ? 'right' : 'moon')}</button>` : '';
+  const pause = sundayOnly ? `<button class="icon-btn" data-act="habit-pause" data-id="${esc(h.id)}" aria-pressed="${Boolean(h.paused)}" aria-label="${h.paused ? 'Resume' : 'Pause'} ${nameHtml}" title="${h.paused ? 'Paused: resume' : 'Pause this Sunday habit'}">${icon(h.paused ? 'right' : 'moon')}</button>` : '';
   return `<tr class="${sundayOnly ? 'sunrow' : ''}${h.paused ? ' paused' : ''}"><th class="hname"><div class="hn">
-      <button class="linklike" data-act="habit-rename" data-id="${h.id}" title="Rename">${name}</button>
+      <button class="linklike" data-act="habit-rename" data-id="${esc(h.id)}" title="Rename">${nameHtml}</button>
       ${badge}${pause}
-      <button class="icon-btn" data-act="habit-del" data-id="${h.id}" aria-label="Delete ${name}">${icon('x')}</button></div></th>
-      ${weeks.map((w, i) => w.map((d) => `<td style="--wk:${WEEK_COLORS[i]}">${habitCell(h, d, today)}</td>`).join('')).join('')}</tr>`;
+      <button class="icon-btn" data-act="habit-del" data-id="${esc(h.id)}" aria-label="Delete ${nameHtml}">${icon('x')}</button></div></th>
+      ${weeks.map((w, i) => w.map((d) => `<td style="--wk:${esc(WEEK_COLORS[i])}">${habitCell(h, d, today)}</td>`).join('')).join('')}</tr>`;
 }
 
 function kpis(days, today) {
@@ -55,10 +55,10 @@ function kpis(days, today) {
 
 function habitGrid(days, today) {
   const weeks = weeksOf(days);
-  const head = weeks.map((w, i) => `<th colspan="${w.length}" class="wkband" style="--wk:${WEEK_COLORS[i]}">Week ${i + 1}</th>`).join('');
-  const dayHead = weeks.map((w, i) => w.map((d) => `<th class="hd" style="--wk:${WEEK_COLORS[i]}"><span>${fmt(d, { weekday: 'narrow' })}</span>${Number(d.slice(8))}</th>`).join('')).join('');
+  const head = weeks.map((w, i) => `<th colspan="${esc(w.length)}" class="wkband" style="--wk:${esc(WEEK_COLORS[i])}">Week ${i + 1}</th>`).join('');
+  const dayHead = weeks.map((w, i) => w.map((d) => `<th class="hd" style="--wk:${esc(WEEK_COLORS[i])}"><span>${fmt(d, { weekday: 'narrow' })}</span>${Number(d.slice(8))}</th>`).join('')).join('');
   const rows = [...weekHabits(), ...sundayHabits()].map((h) => habitRow(h, weeks, today)).join('');
-  const weekPct = weeks.map((w, i) => `<td colspan="${w.length}" class="wkpct" style="--wk:${WEEK_COLORS[i]}">${habitTotals(w.filter((d) => d <= today)).pct}%</td>`).join('');
+  const weekPct = weeks.map((w, i) => `<td colspan="${esc(w.length)}" class="wkpct" style="--wk:${esc(WEEK_COLORS[i])}">${habitTotals(w.filter((d) => d <= today)).pct}%</td>`).join('');
   return `<div class="tablewrap"><table class="habitgrid">
     <thead><tr><th></th>${head}</tr><tr><th class="hname">Daily habits</th>${dayHead}</tr></thead>
     <tbody>${rows}</tbody><tfoot><tr><th class="hname">Weekly progress</th>${weekPct}</tr></tfoot></table></div>`;

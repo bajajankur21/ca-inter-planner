@@ -17,12 +17,12 @@ function goalCard(g) {
   const p = goalPct(g);
   const done = isAchieved(g);
   return `<div class="goal${done ? ' achieved' : ''}">
-    <div class="spread"><label class="check"><input type="checkbox" data-change="goal-done" data-id="${g.id}" ${done ? 'checked' : ''}> <b>${esc(g.title)}</b></label>
-      <button class="icon-btn" data-act="goal-del" data-id="${g.id}" aria-label="Delete goal ${esc(g.title)}">${icon('x')}</button></div>
+    <div class="spread"><label class="check"><input type="checkbox" data-change="goal-done" data-id="${esc(g.id)}" ${done ? 'checked' : ''}> <b>${esc(g.title)}</b></label>
+      <button class="icon-btn" data-act="goal-del" data-id="${esc(g.id)}" aria-label="Delete goal ${esc(g.title)}">${icon('x')}</button></div>
     <small class="muted">${g.month ? `Target ${fmt(`${g.month}-01`, { month: 'short', year: 'numeric' })}` : 'No target month'} - ${p}%</small>
     ${bar(p)}
-    <div class="steps">${(g.steps || []).map((st) => `<label class="check"><input type="checkbox" data-change="step-done" data-id="${g.id}" data-k="${st.id}" ${st.done ? 'checked' : ''}> ${esc(st.text)}</label>`).join('')}</div>
-    <div class="addrow"><input class="field" data-step-input="${g.id}" placeholder="Add a step..." aria-label="New step for ${esc(g.title)}"><button data-act="step-add" data-id="${g.id}" aria-label="Add step">${icon('plus')}</button></div>
+    <div class="steps">${(g.steps || []).map((st) => `<label class="check"><input type="checkbox" data-change="step-done" data-id="${esc(g.id)}" data-k="${esc(st.id)}" ${st.done ? 'checked' : ''}> ${esc(st.text)}</label>`).join('')}</div>
+    <div class="addrow"><input class="field" data-step-input="${esc(g.id)}" placeholder="Add a step..." aria-label="New step for ${esc(g.title)}"><button data-act="step-add" data-id="${esc(g.id)}" aria-label="Add step">${icon('plus')}</button></div>
   </div>`;
 }
 
@@ -51,7 +51,7 @@ export function render(el) {
   </div>
   <div class="grid mt">${AREAS.map(([k, label, color]) => {
     const list = goals.filter((g) => g.area === k);
-    return `<div class="card s4 area" style="--area:${color}"><div class="spread"><h3>${esc(label)}</h3><button class="icon-btn" data-act="goal-new" data-area="${k}" aria-label="Add goal to ${esc(label)}">${icon('plus')}</button></div>
+    return `<div class="card s4 area" style="--area:${esc(color)}"><div class="spread"><h3>${esc(label)}</h3><button class="icon-btn" data-act="goal-new" data-area="${esc(k)}" aria-label="Add goal to ${esc(label)}">${icon('plus')}</button></div>
       <div class="stack">${list.length ? list.map(goalCard).join('') : empty('No goals here yet.')}</div></div>`;
   }).join('')}</div>
 
@@ -64,8 +64,8 @@ export function render(el) {
     <label class="btn primary">${icon('image')} Add images<input type="file" accept="image/*" multiple data-change="vision-add" class="sr-only"></label></div>
   <div class="card">${vision.length ? `<div class="vision">${vision.filter((v) => String(v.src).startsWith('data:image/')).map((v) => `<figure>
       <img src="${esc(v.src)}" alt="${esc(v.caption || 'Vision board image')}" loading="lazy">
-      <figcaption><input class="field" value="${esc(v.caption)}" placeholder="Caption" data-change="vision-caption" data-id="${v.id}" aria-label="Caption"></figcaption>
-      <button class="icon-btn vdel" data-act="vision-del" data-id="${v.id}" aria-label="Remove image">${icon('x')}</button></figure>`).join('')}</div>`
+      <figcaption><input class="field" value="${esc(v.caption)}" placeholder="Caption" data-change="vision-caption" data-id="${esc(v.id)}" aria-label="Caption"></figcaption>
+      <button class="icon-btn vdel" data-act="vision-del" data-id="${esc(v.id)}" aria-label="Remove image">${icon('x')}</button></figure>`).join('')}</div>`
     : empty('Add photos that remind you why: the CA badge, your family, the life you are building.')}</div>`;
 }
 
@@ -106,7 +106,7 @@ onChange('goal-done', (el) => store.update((s) => {
   if (g.steps?.length) g.steps.forEach((st) => { st.done = el.checked; });
 }));
 onAction('step-add', (el) => {
-  const input = document.querySelector(`[data-step-input="${el.dataset.id}"]`);
+  const input = document.querySelector(`[data-step-input="${esc(el.dataset.id)}"]`);
   const text = input.value.trim();
   if (text) store.update((s) => { findGoal(s, el.dataset.id).steps.push({ id: uid(), text, done: false }); });
 });

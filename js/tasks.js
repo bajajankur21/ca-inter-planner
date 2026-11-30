@@ -34,24 +34,24 @@ const flags = (t) =>
   `${t.top3 ? `<span class="flag" title="Top 3 priority">${icon('star', 'Top 3')}</span>` : ''}${t.event ? `<span class="flag" title="Event">${icon('pin', 'Event')}</span>` : ''}`;
 
 export function taskRow(t, { showDate = false, reschedule = false } = {}) {
-  return `<div class="item prio-${t.priority}${t.done ? ' done' : ''}">
-    <input type="checkbox" data-change="task-toggle" data-id="${t.id}" ${t.done ? 'checked' : ''} aria-label="Done: ${esc(t.title)}">
-    <span class="dot" title="${t.priority} priority"></span>
+  return `<div class="item prio-${esc(t.priority)}${t.done ? ' done' : ''}">
+    <input type="checkbox" data-change="task-toggle" data-id="${esc(t.id)}" ${t.done ? 'checked' : ''} aria-label="Done: ${esc(t.title)}">
+    <span class="dot" title="${esc(t.priority)} priority"></span>
     ${t.from ? `<span class="time">${timeRange(t)}</span>` : ''}
-    <button class="grow linklike" data-act="task-edit" data-id="${t.id}">${esc(t.title)}</button>
+    <button class="grow linklike" data-act="task-edit" data-id="${esc(t.id)}">${esc(t.title)}</button>
     ${flags(t)}
     ${t.paper ? `<span class="tag">${esc(paperShort(t.paper))}</span>` : ''}
     ${showDate ? `<span class="tag">${fmt(t.date, { day: 'numeric', month: 'short' })}</span>` : ''}
-    ${reschedule ? `<button class="btn small" data-act="task-reschedule" data-id="${t.id}">Reschedule</button>` : ''}
-    <button class="icon-btn" data-act="task-del" data-id="${t.id}" aria-label="Delete ${esc(t.title)}">${icon('x')}</button>
+    ${reschedule ? `<button class="btn small" data-act="task-reschedule" data-id="${esc(t.id)}">Reschedule</button>` : ''}
+    <button class="icon-btn" data-act="task-del" data-id="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">${icon('x')}</button>
   </div>`;
 }
 
 export const taskChip = (t) =>
-  `<button class="chip prio-${t.priority}${t.done ? ' done' : ''}" data-act="task-edit" data-id="${t.id}" title="${esc(`${timeRange(t)} ${t.title}`.trim())}">${t.done ? icon('check') : ''}${t.event ? icon('pin') : ''}<span>${esc(t.title)}</span></button>`;
+  `<button class="chip prio-${esc(t.priority)}${t.done ? ' done' : ''}" data-act="task-edit" data-id="${esc(t.id)}" title="${esc(`${timeRange(t)} ${t.title}`.trim())}">${t.done ? icon('check') : ''}${t.event ? icon('pin') : ''}<span>${esc(t.title)}</span></button>`;
 
 export const addTaskBtn = (date, from = '', label = 'Add task') =>
-  `<button class="icon-btn add" data-act="task-new" data-date="${date}" data-from="${from}" aria-label="${esc(label)}">${icon('plus')}</button>`;
+  `<button class="icon-btn add" data-act="task-new" data-date="${esc(date)}" data-from="${esc(from)}" aria-label="${esc(label)}">${icon('plus')}</button>`;
 
 export function openTaskForm(prefill = {}) {
   const existing = prefill.id ? store.state.tasks.find((t) => t.id === prefill.id) : null;
@@ -72,7 +72,7 @@ export function openTaskForm(prefill = {}) {
       ${field({ label: 'Show as event on calendar', name: 'event', type: 'checkbox', value: t.event })}
     </div>
     <input type="hidden" name="skill" value="${esc(t.skill)}">`;
-  const extra = existing ? `<button type="button" class="btn left" data-act="task-del" data-id="${existing.id}">Delete</button>` : '';
+  const extra = existing ? `<button type="button" class="btn left" data-act="task-del" data-id="${esc(existing.id)}">Delete</button>` : '';
   openModal(existing ? 'Edit task' : 'New task', body, (data) => {
     const clean = normaliseTask(data);
     if (!clean.title) return false;

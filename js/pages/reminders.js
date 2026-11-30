@@ -11,7 +11,7 @@ const STATUS = { quiet: 'Quiet hours', skipped: 'Skipped (a newer reminder took 
 const RESPONSE = { done: 'Completed', pending: 'Still pending' };
 
 const clock = (ms) => new Date(ms).toTimeString().slice(0, 5);
-const profileField = (key, label, type, value) => field({ label, name: key, type, value, attrs: `data-change="profile" data-field="${key}"` });
+const profileField = (key, label, type, value) => field({ label, name: key, type, value, attrs: `data-change="profile" data-field="${esc(key)}"` });
 
 function permissionHtml() {
   if (!('Notification' in window)) {

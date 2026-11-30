@@ -101,31 +101,31 @@ async function systemNotify(e) {
   } catch { /* the in-app card is already showing */ }
 }
 
-const snoozeRow = (key) => `<div class="row snooze"><span class="muted">Snooze</span>${SNOOZES.map((m) => `<button class="btn small" data-act="remind-snooze" data-key="${esc(key)}" data-min="${m}">${m} min</button>`).join('')}</div>`;
+const snoozeRow = (key) => `<div class="row snooze"><span class="muted">Snooze</span>${SNOOZES.map((m) => `<button class="btn small" data-act="remind-snooze" data-key="${esc(key)}" data-min="${esc(m)}">${m} min</button>`).join('')}</div>`;
 
 function cardHtml({ entry: e, stage }) {
   const task = findTask(e.taskId);
   const when = task?.from ? `${fmtTime(task.from)}${task.to ? ` - ${fmtTime(task.to)}` : ''}` : '';
-  const key = esc(e.key);
+  const keyHtml = esc(e.key);
   let body;
   if (stage === 'pending') {
     body = `<p>No problem. <b>${esc(e.title)}</b> stays in your Overdue list until it is done.</p>
-      <div class="row"><button class="btn primary small" data-act="remind-reschedule" data-key="${key}">Reschedule</button>
-      <button class="btn small" data-act="remind-close" data-key="${key}">OK</button></div>`;
+      <div class="row"><button class="btn primary small" data-act="remind-reschedule" data-key="${keyHtml}">Reschedule</button>
+      <button class="btn small" data-act="remind-close" data-key="${keyHtml}">OK</button></div>`;
   } else if (!task) {
-    body = `<p>${esc(e.message)}</p><div class="row"><button class="btn primary small" data-act="remind-close" data-key="${key}">Got it</button></div>`;
+    body = `<p>${esc(e.message)}</p><div class="row"><button class="btn primary small" data-act="remind-close" data-key="${keyHtml}">Got it</button></div>`;
   } else if (isCheckin(e)) {
     body = `<p>${esc(e.message)}</p>
-      <div class="row"><button class="btn primary small" data-act="remind-done" data-key="${key}">${icon('check')} Completed</button>
-      <button class="btn small" data-act="remind-pending" data-key="${key}">Still pending</button></div>${snoozeRow(e.key)}`;
+      <div class="row"><button class="btn primary small" data-act="remind-done" data-key="${keyHtml}">${icon('check')} Completed</button>
+      <button class="btn small" data-act="remind-pending" data-key="${keyHtml}">Still pending</button></div>${snoozeRow(e.key)}`;
   } else {
     body = `<p>${esc(e.message)}</p>
-      <div class="row"><button class="btn primary small" data-act="remind-close" data-key="${key}">Got it</button>
-      <button class="btn small" data-act="remind-done" data-key="${key}">${icon('check')} Already done</button></div>${snoozeRow(e.key)}`;
+      <div class="row"><button class="btn primary small" data-act="remind-close" data-key="${keyHtml}">Got it</button>
+      <button class="btn small" data-act="remind-done" data-key="${keyHtml}">${icon('check')} Already done</button></div>${snoozeRow(e.key)}`;
   }
-  return `<div class="remind kind-${baseKind(e)}" role="alert">
+  return `<div class="remind kind-${esc(baseKind(e))}" role="alert">
     <div class="spread"><strong>${KIND_LABELS[e.kind]}</strong><span class="row"><span class="time">${when}</span>
-      <button class="icon-btn" data-act="remind-close" data-key="${key}" aria-label="Dismiss reminder">${icon('x')}</button></span></div>
+      <button class="icon-btn" data-act="remind-close" data-key="${keyHtml}" aria-label="Dismiss reminder">${icon('x')}</button></span></div>
     ${body}</div>`;
 }
 

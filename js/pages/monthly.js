@@ -1,7 +1,7 @@
 // Month at a glance: calendar with tasks, monthly progress, upcoming events.
 import { store } from '../store.js';
 import { view, rerender } from '../router.js';
-import { ring, barRow, empty, pct, todayKey, addDays, addMonths, monthDays, monthGrid, weekdayLabels, fmt, icon, onAction } from '../util.js';
+import { esc, ring, barRow, empty, pct, todayKey, addDays, addMonths, monthDays, monthGrid, weekdayLabels, fmt, icon, onAction } from '../util.js';
 import { tasksIn, tasksOn, doneCount, taskRow, taskChip, addTaskBtn } from '../tasks.js';
 import { habitTotals, syllabusPct, isAchieved } from '../stats.js';
 
@@ -16,9 +16,9 @@ function calendar(ym) {
     const list = tasksOn(d).sort((a, b) => Number(b.event) - Number(a.event));
     const more = list.length - MAX_CHIPS;
     return `<div class="mcell${d === today ? ' today' : ''}">
-      <div class="spread"><button class="mday" data-act="open-day" data-date="${d}" aria-label="Open ${fmt(d, { day: 'numeric', month: 'long' })}">${Number(d.slice(8))}</button>${addTaskBtn(d, '', `Add task on ${fmt(d, { day: 'numeric', month: 'long' })}`)}</div>
+      <div class="spread"><button class="mday" data-act="open-day" data-date="${esc(d)}" aria-label="Open ${esc(fmt(d, { day: 'numeric', month: 'long' }))}">${Number(d.slice(8))}</button>${addTaskBtn(d, '', `Add task on ${fmt(d, { day: 'numeric', month: 'long' })}`)}</div>
       ${list.slice(0, MAX_CHIPS).map(taskChip).join('')}
-      ${more > 0 ? `<button class="more" data-act="open-day" data-date="${d}">+${more} more</button>` : ''}
+      ${more > 0 ? `<button class="more" data-act="open-day" data-date="${esc(d)}">+${more} more</button>` : ''}
     </div>`;
   }).join('');
   return `<div class="monthgrid">${weekdayLabels(ws).map((w) => `<div class="mhead">${w}</div>`).join('')}${cells}</div>`;

@@ -7,7 +7,7 @@ import { invalidate as rebuildFocusRoom } from './focus.js';
 export const title = 'Make it yours.';
 
 const num = (label, group, key, value, min, max) =>
-  `<label class="lbl">${label}<input class="field" type="number" min="${min}" max="${max}" value="${value}" data-change="${group}" data-field="${key}"></label>`;
+  `<label class="lbl">${label}<input class="field" type="number" min="${esc(min)}" max="${esc(max)}" value="${esc(value)}" data-change="${esc(group)}" data-field="${esc(key)}"></label>`;
 
 export function render(el) {
   const { profile: p, timer: t } = store.state;

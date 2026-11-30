@@ -11,10 +11,10 @@ function paperCard(p) {
   const progress = paperPct(p);
   const rows = p.chapters.map((c) => `<tr>
       <td class="wide">${esc(c.name)}</td>
-      ${STAGES.map(([k, l]) => `<td><input type="checkbox" data-change="chapter-mark" data-id="${p.id}" data-k="${c.id}:${k}" ${c.marks?.[k] ? 'checked' : ''} aria-label="${l}: ${esc(c.name)}"></td>`).join('')}
-      <td><button class="icon-btn" data-act="chapter-del" data-id="${p.id}" data-k="${c.id}" aria-label="Remove ${esc(c.name)}">${icon('x')}</button></td>
+      ${STAGES.map(([k, l]) => `<td><input type="checkbox" data-change="chapter-mark" data-id="${esc(p.id)}" data-k="${esc(c.id)}:${esc(k)}" ${c.marks?.[k] ? 'checked' : ''} aria-label="${esc(l)}: ${esc(c.name)}"></td>`).join('')}
+      <td><button class="icon-btn" data-act="chapter-del" data-id="${esc(p.id)}" data-k="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">${icon('x')}</button></td>
     </tr>`).join('');
-  return `<div class="card s6 paper" style="--tone:${p.color}">
+  return `<div class="card s6 paper" style="--tone:${esc(p.color)}">
     <div class="paper-head">
       ${ring(progress, `${progress}%`, { color: p.color })}
       <div class="grow"><span class="eyebrow">${esc(p.group)} - ${esc(p.short)}</span><h3>${esc(p.name)}</h3>
@@ -23,9 +23,9 @@ function paperCard(p) {
     <div class="stagebars">${STAGES.map(([k, l]) => `<div><small>${l}</small>${bar(stagePct(p, k), p.color)}</div>`).join('')}</div>
     ${p.chapters.length ? `<div class="tablewrap"><table class="tbl chapters"><thead><tr><th>Chapter</th>${STAGES.map(([, l]) => `<th>${l}</th>`).join('')}<th><span class="sr-only">Remove</span></th></tr></thead><tbody>${rows}</tbody></table></div>`
       : empty('Add the chapters from your ICAI module, or paste them all at once.')}
-    <div class="addrow"><input class="field" data-paper-input="${p.id}" placeholder="Add a chapter..." aria-label="New chapter for ${esc(p.short)}">
-      <button data-act="chapter-add" data-id="${p.id}" aria-label="Add chapter">${icon('plus')}</button></div>
-    <button class="btn mt" data-act="chapter-bulk" data-id="${p.id}">Paste chapter list</button>
+    <div class="addrow"><input class="field" data-paper-input="${esc(p.id)}" placeholder="Add a chapter..." aria-label="New chapter for ${esc(p.short)}">
+      <button data-act="chapter-add" data-id="${esc(p.id)}" aria-label="Add chapter">${icon('plus')}</button></div>
+    <button class="btn mt" data-act="chapter-bulk" data-id="${esc(p.id)}">Paste chapter list</button>
   </div>`;
 }
 
@@ -57,7 +57,7 @@ function addChapters(paperId, names) {
 }
 
 onAction('chapter-add', (el) => {
-  const input = document.querySelector(`[data-paper-input="${el.dataset.id}"]`);
+  const input = document.querySelector(`[data-paper-input="${esc(el.dataset.id)}"]`);
   addChapters(el.dataset.id, [input.value]);
 });
 onAction('chapter-bulk', (el) => {

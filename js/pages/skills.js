@@ -13,7 +13,7 @@ function recentDots(days, today) {
   const set = new Set(days);
   return Array.from({ length: RECENT_DAYS }, (_, i) => addDays(today, i - RECENT_DAYS + 1)).map((d) => {
     const on = set.has(d);
-    return `<span class="hcell${on ? ' on' : ''}${d === today ? ' today' : ''}" title="${fmt(d, { weekday: 'short', day: 'numeric', month: 'short' })}${on ? ': practised' : ''}">${on ? icon('check') : ''}</span>`;
+    return `<span class="hcell${on ? ' on' : ''}${d === today ? ' today' : ''}" title="${esc(fmt(d, { weekday: 'short', day: 'numeric', month: 'short' }))}${on ? ': practised' : ''}">${on ? icon('check') : ''}</span>`;
   }).join('');
 }
 
@@ -23,24 +23,24 @@ function skillCard(skill, today) {
   const ticked = skill.days.includes(today);
   const viaTask = days.includes(today) && !ticked;
   const todays = store.state.tasks.filter((t) => t.skill === skill.id && t.date === today);
-  const label = esc(skill.name);
+  const labelHtml = esc(skill.name);
   return `<div class="card s4 skill">
-    <div class="spread"><h3>${label}</h3><span class="row">
-      <button class="icon-btn" data-act="skill-edit" data-id="${skill.id}" aria-label="Edit ${label}">${icon('edit')}</button>
-      <button class="icon-btn" data-act="skill-del" data-id="${skill.id}" aria-label="Delete ${label}">${icon('x')}</button></span></div>
+    <div class="spread"><h3>${labelHtml}</h3><span class="row">
+      <button class="icon-btn" data-act="skill-edit" data-id="${esc(skill.id)}" aria-label="Edit ${labelHtml}">${icon('edit')}</button>
+      <button class="icon-btn" data-act="skill-del" data-id="${esc(skill.id)}" aria-label="Delete ${labelHtml}">${icon('x')}</button></span></div>
     ${skill.goal ? `<p class="muted">${esc(skill.goal)}</p>` : ''}
     <div class="metric">${ring(p.pct, `${p.practised}/${skill.length}`, { color: '#c3b3e3' })}
       <div><strong>${icon('flame')} ${plural(streak(days), 'day')} streak</strong>
       <small>Best ${plural(bestStreak(days), 'day')}</small>
       <small>${p.finished ? `Sprint ended ${fmt(p.end, { day: 'numeric', month: 'short' })}` : `Day ${p.day} of ${skill.length}`}</small></div></div>
-    <div class="skilldays" role="img" aria-label="Practised ${days.filter((d) => d > addDays(today, -RECENT_DAYS)).length} of the last ${RECENT_DAYS} days">${recentDots(days, today)}</div>
+    <div class="skilldays" role="img" aria-label="Practised ${days.filter((d) => d > addDays(today, -RECENT_DAYS)).length} of the last ${esc(RECENT_DAYS)} days">${recentDots(days, today)}</div>
     ${p.finished ? `<div class="sprint-done"><strong>Sprint complete!</strong> You practised ${p.practised} of ${skill.length} days.
-      <button class="btn primary small" data-act="skill-restart" data-id="${skill.id}">Start another ${skill.length}-day sprint</button></div>` : ''}
-    <button class="btn${ticked || viaTask ? ' primary' : ''}" data-act="skill-tick" data-id="${skill.id}" aria-pressed="${ticked || viaTask}" ${viaTask ? 'disabled title="Counted from a finished task"' : ''}>
+      <button class="btn primary small" data-act="skill-restart" data-id="${esc(skill.id)}">Start another ${skill.length}-day sprint</button></div>` : ''}
+    <button class="btn${ticked || viaTask ? ' primary' : ''}" data-act="skill-tick" data-id="${esc(skill.id)}" aria-pressed="${esc(ticked || viaTask)}" ${viaTask ? 'disabled title="Counted from a finished task"' : ''}>
       ${ticked || viaTask ? `${icon('check')} Practised today` : 'Mark practised today'}</button>
     <div class="list">${todays.map((t) => taskRow(t)).join('')}</div>
-    <div class="addrow"><input class="field" data-skill-input="${skill.id}" placeholder="What will you learn today?" aria-label="Today's learning for ${label}">
-      <button data-act="skill-task" data-id="${skill.id}" aria-label="Add as today's task">${icon('plus')}</button></div>
+    <div class="addrow"><input class="field" data-skill-input="${esc(skill.id)}" placeholder="What will you learn today?" aria-label="Today's learning for ${labelHtml}">
+      <button data-act="skill-task" data-id="${esc(skill.id)}" aria-label="Add as today's task">${icon('plus')}</button></div>
   </div>`;
 }
 
@@ -94,7 +94,7 @@ onAction('skill-restart', (el) => store.update((s) => {
 }));
 onAction('skill-task', (el) => {
   const skill = findSkill(el.dataset.id);
-  const input = document.querySelector(`[data-skill-input="${el.dataset.id}"]`);
+  const input = document.querySelector(`[data-skill-input="${esc(el.dataset.id)}"]`);
   const text = input?.value.trim();
   if (!skill || !text) return;
   addTask({ title: `${skill.name}: ${text}`, type: 'Skill', skill: skill.id, date: todayKey() });

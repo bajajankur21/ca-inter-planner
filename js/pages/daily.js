@@ -10,14 +10,14 @@ const HOURS = Array.from({ length: 19 }, (_, i) => i + 5); // 5 AM .. 11 PM
 export const MOODS = ['Great', 'Productive', 'Calm', 'Okay', 'Tired', 'Stressed', 'Low'];
 const MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['snacks', 'Snacks'], ['dinner', 'Dinner']];
 
-const glass = (n, filled) => `<button class="glass${filled ? ' on' : ''}" data-act="water" data-n="${n}" aria-label="Glass ${n}" aria-pressed="${filled}">
+const glass = (n, filled) => `<button class="glass${filled ? ' on' : ''}" data-act="water" data-n="${esc(n)}" aria-label="Glass ${esc(n)}" aria-pressed="${esc(filled)}">
   <svg viewBox="0 0 24 30" aria-hidden="true"><path class="g-water" d="M5.2 12h13.6l-1.5 15H6.7z"/><path class="g-outline" d="M3 2h18l-2.5 25h-13z"/></svg></button>`;
 
 function miniCalendar(selected) {
   const today = todayKey();
   const ws = store.state.profile.weekStart;
   const cells = monthGrid(selected.slice(0, 7), ws).map((d) => (d
-    ? `<button class="mc${d === selected ? ' sel' : ''}${d === today ? ' today' : ''}${tasksOn(d).length ? ' has' : ''}" data-act="day-pick" data-date="${d}" aria-label="${fmt(d, { day: 'numeric', month: 'long' })}">${Number(d.slice(8))}</button>`
+    ? `<button class="mc${d === selected ? ' sel' : ''}${d === today ? ' today' : ''}${tasksOn(d).length ? ' has' : ''}" data-act="day-pick" data-date="${esc(d)}" aria-label="${esc(fmt(d, { day: 'numeric', month: 'long' }))}">${Number(d.slice(8))}</button>`
     : '<span></span>')).join('');
   return `<div class="minical"><b>${fmt(selected, { month: 'long', year: 'numeric' })}</b>
     <div class="mcgrid">${weekdayLabels(ws, 'narrow').map((w) => `<span class="mch">${w}</span>`).join('')}${cells}</div></div>`;
@@ -34,7 +34,7 @@ function timeline(date, tasks) {
 }
 
 const textField = (label, fieldName, value, placeholder, type = 'text') =>
-  `<label class="lbl">${label}<input class="field" type="${type}" data-change="day-field" data-field="${fieldName}" value="${esc(value)}" placeholder="${esc(placeholder)}"></label>`;
+  `<label class="lbl">${label}<input class="field" type="${esc(type)}" data-change="day-field" data-field="${esc(fieldName)}" value="${esc(value)}" placeholder="${esc(placeholder)}"></label>`;
 
 export function render(el) {
   const date = view.date;
@@ -50,7 +50,7 @@ export function render(el) {
     <div class="card s3">
       <div class="datenav">
         <button class="icon-btn" data-act="day-shift" data-n="-1" aria-label="Previous day">${icon('left')}</button>
-        <input class="field" type="date" value="${date}" data-change="day-set" aria-label="Choose day">
+        <input class="field" type="date" value="${esc(date)}" data-change="day-set" aria-label="Choose day">
         <button class="icon-btn" data-act="day-shift" data-n="1" aria-label="Next day">${icon('right')}</button>
       </div>
       <p class="dayname">${fmt(date, { weekday: 'long', day: 'numeric', month: 'long' })}${date !== todayKey() ? ' <button class="btn" data-act="day-pick" data-date="' + todayKey() + '">Today</button>' : ''}</p>
@@ -61,7 +61,7 @@ export function render(el) {
     </div>
 
     <div class="card s5">
-      <div class="spread"><h3>Time blocks</h3><button class="btn primary" data-act="task-new" data-date="${date}">${icon('plus')} Task</button></div>
+      <div class="spread"><h3>Time blocks</h3><button class="btn primary" data-act="task-new" data-date="${esc(date)}">${icon('plus')} Task</button></div>
       <h4>To-do (anytime)</h4>
       <div class="list">${untimed.length ? untimed.map((t) => taskRow(t)).join('') : empty('Tasks without a time land here.')}</div>
       <h4>Schedule</h4>

@@ -1,7 +1,7 @@
 // Week at a glance: hour-by-day time blocks, weekly donut, priority lists.
 import { store } from '../store.js';
 import { view, rerender } from '../router.js';
-import { ring, barRow, empty, pct, todayKey, addDays, weekDays, fmt, hourLabel, hhmm, icon, onAction } from '../util.js';
+import { esc, ring, barRow, empty, pct, todayKey, addDays, weekDays, fmt, hourLabel, hhmm, icon, onAction } from '../util.js';
 import { tasksIn, doneCount, taskRow, taskChip, addTaskBtn, PRIORITIES, byPriority } from '../tasks.js';
 import { habitTotals } from '../stats.js';
 
@@ -42,11 +42,11 @@ export function render(el) {
       <button class="btn mt" data-act="week-today">This week</button>
       ${PRIORITIES.map(([k, label]) => {
         const list = tasks.filter((t) => t.priority === k).sort(byPriority);
-        return `<h4><span class="dot prio-${k}"></span> ${label} (${list.length})</h4><div class="list">${list.length ? list.map((t) => taskRow(t, { showDate: true })).join('') : empty('Nothing here')}</div>`;
+        return `<h4><span class="dot prio-${esc(k)}"></span> ${label} (${list.length})</h4><div class="list">${list.length ? list.map((t) => taskRow(t, { showDate: true })).join('') : empty('Nothing here')}</div>`;
       }).join('')}
     </div>
     <div class="card s9"><div class="spread"><h3>Weekly planner</h3>
-      <div class="legend">${PRIORITIES.map(([k, l]) => `<span><i class="dot prio-${k}"></i>${l}</span>`).join('')}</div></div>
+      <div class="legend">${PRIORITIES.map(([k, l]) => `<span><i class="dot prio-${esc(k)}"></i>${l}</span>`).join('')}</div></div>
       ${grid(days, tasks)}
     </div>
   </div>`;
