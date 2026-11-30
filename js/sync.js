@@ -1,7 +1,7 @@
 // Cross-device sync: Google sign-in plus one Firestore document per account (users/{uid}).
 // localStorage stays the working copy, so the planner is instant and works offline. This file mirrors it to the cloud.
 import { store } from './store.js';
-import { $$, uid as newRev, toast, downloadBackup, onAction } from './util.js';
+import { $$, uid as newRev, toast, downloadBackup, onAction, plural } from './util.js';
 import { reconcile, BLANK_META } from './syncCore.js';
 import { FIREBASE_CONFIG, FIREBASE_SDK } from './firebaseConfig.js';
 
@@ -202,6 +202,43 @@ onAction('sync-signout', async () => {
   if (!confirm('Sign out? Your planner stays on this device but stops syncing until you sign in again.')) return;
   await fb.authApi.signOut(fb.auth);
   toast('Signed out');
+});
+
+// ---------- sign out and remove from this device (shared or borrowed computers) ----------
+
+const DEVICE_KEY_PREFIX = 'ca-inter-hq-'; // planner, timer and sync bookkeeping. Never localStorage.clear(): the
+                                          // github.io origin is shared with every other project on the account.
+const FORGET_WAIT_MS = 8000;              // offline, Firestore would wait forever for a save
+
+const cloudHasEverything = () => {
+  const meta = readMeta();
+  return Boolean(user) && !inflight && !meta.dirty && meta.uid === user.uid && Boolean(meta.syncedRev);
+};
+
+/** Send pending edits and wait for them (with a limit). True only when the cloud copy holds every edit. */
+async function saveEverything() {
+  if (cloudHasEverything()) return true;
+  if (!inflight) push();
+  const until = Date.now() + FORGET_WAIT_MS;
+  while (!cloudHasEverything() && Date.now() < until) await new Promise((r) => setTimeout(r, 200));
+  return cloudHasEverything();
+}
+
+onAction('sync-forget', async () => {
+  const photos = store.state.vision.length;
+  const photoWarning = photos
+    ? `\n\n${plural(photos, 'vision board photo')} ${photos === 1 ? 'is' : 'are'} only on this device and will be deleted. Cancel and download a backup first to keep ${photos === 1 ? 'it' : 'them'}.`
+    : '';
+  if (!confirm(`Sign out and remove the planner from this device?\n\nIt stays safe in your Google account: sign in on any device to get it back.${photoWarning}`)) return;
+  toast('Making sure everything is saved in your Google account...');
+  // Never delete the only copy: unsynced edits (offline, or typed a second ago) must reach the cloud first.
+  if (!(await saveEverything())) {
+    toast('Some changes have not reached your Google account yet (are you offline?). Nothing was removed.');
+    return;
+  }
+  await fb.authApi.signOut(fb.auth); // first: from here on nothing can reach the cloud copy
+  Object.keys(localStorage).filter((k) => k.startsWith(DEVICE_KEY_PREFIX)).forEach((k) => localStorage.removeItem(k));
+  location.reload(); // nothing of the planner stays in memory either
 });
 
 /** Start syncing. Edits are tracked from the first moment, even before Google has loaded or while signed out. */

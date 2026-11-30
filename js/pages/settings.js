@@ -36,7 +36,9 @@ export function render(el) {
       <div class="row">
         <button class="btn primary" data-act="sync-signin" data-sync-when="out">Sign in with Google</button>
         <button class="btn" data-act="sync-signout" data-sync-when="in">Sign out</button>
+        <button class="btn" data-act="sync-forget" data-sync-when="in">Sign out and remove from this device</button>
       </div>
+      <p class="muted" data-sync-when="in">On a shared or borrowed computer, use "remove from this device": your planner stays in your Google account.</p>
     </div>
     <div class="card s12"><h3>Backup &amp; restore</h3>
       <p class="muted">The planner is always saved in this browser, and in your Google account once you sign in.
