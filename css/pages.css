@@ -87,8 +87,11 @@
 .paper{border-top:4px solid var(--tone)}
 .paper-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
 .paper-head h3{margin:2px 0}
-.stagebars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 12px}
+.stagebars{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin:6px 0 12px}
 .stagebars small{font-size:10px;color:var(--muted)}
+.stagekey{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 18px;margin:0}
+.stagekey dt{font-weight:600}
+.stagekey dd{margin:2px 0 0;color:var(--muted);font-size:13px}
 .chapters td:not(.wide),.chapters th:not(:first-child){text-align:center}
 .countdown{display:flex;align-items:baseline;gap:10px}
 .countdown strong{font:500 64px var(--serif);color:var(--pink-ink);line-height:1}
@@ -174,7 +177,17 @@ body[data-mode=sunday] #page-home .hero .eyebrow{color:#3f6b3a}
   .mcell .chip span{display:none}
   .mcell .chip{padding:3px;min-height:8px}
   .mcell .add{display:none}
-  .stagebars{grid-template-columns:repeat(3,1fr)}
   .kpi{grid-column:span 6}
   .countdown strong{font-size:48px}
 }
+
+/* Occasions (js/occasions.js): festive hero, coming-week note, calendar badges */
+.hero.occasion{background:linear-gradient(120deg,var(--pinkbg),var(--lav))}
+.hero.occasion:after{background:var(--yellow)}
+.occ-next{list-style:none;margin:12px 0 0;padding:10px 14px;background:var(--pinkbg);border-radius:12px;display:grid;gap:4px;font-size:13px;color:var(--ink)}
+.occ-next svg{width:13px;height:13px;vertical-align:-2px;color:var(--pink-ink)}
+.mcell.occ{background:var(--pinkbg);border-color:var(--pink)}
+.mcell.today.occ{background:var(--yellow)}
+.occ-badge{font-size:10px;font-weight:600;color:var(--pink-ink);background:#fff;border-radius:8px;padding:2px 5px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.occ-badge.light{color:var(--brown-dark)}
+.occ-badge svg{width:10px;height:10px;vertical-align:-1px}

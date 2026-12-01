@@ -1,12 +1,16 @@
-// Month at a glance: calendar with tasks, monthly progress, upcoming events.
+// Month at a glance: calendar with tasks and occasions, monthly progress, upcoming events.
 import { store } from '../store.js';
 import { view, rerender } from '../router.js';
 import { esc, ring, barRow, empty, pct, todayKey, addDays, addMonths, monthDays, monthGrid, weekdayLabels, fmt, icon, onAction } from '../util.js';
 import { tasksIn, tasksOn, doneCount, taskRow, taskChip, addTaskBtn } from '../tasks.js';
 import { habitTotals, syllabusPct, isAchieved } from '../stats.js';
+import { occasionOn, occasionsIn, occasionRow, studyLabel, LIGHT } from '../occasions.js';
 
 export const title = 'A full overview of every month.';
 const MAX_CHIPS = 3;
+const FAR_FUTURE = '9999-12-31';
+
+const occasionBadge = (o) => `<div class="occ-badge${o.study === LIGHT ? ' light' : ''}" title="${esc(`${o.name}: ${studyLabel(o)}`)}">${icon('star')} ${esc(o.name)}</div>`;
 
 function calendar(ym) {
   const today = todayKey();
@@ -15,8 +19,10 @@ function calendar(ym) {
     if (!d) return '<div class="mcell blank"></div>';
     const list = tasksOn(d).sort((a, b) => Number(b.event) - Number(a.event));
     const more = list.length - MAX_CHIPS;
-    return `<div class="mcell${d === today ? ' today' : ''}">
+    const occasion = occasionOn(d);
+    return `<div class="mcell${d === today ? ' today' : ''}${occasion ? ' occ' : ''}">
       <div class="spread"><button class="mday" data-act="open-day" data-date="${esc(d)}" aria-label="Open ${esc(fmt(d, { day: 'numeric', month: 'long' }))}">${Number(d.slice(8))}</button>${addTaskBtn(d, '', `Add task on ${fmt(d, { day: 'numeric', month: 'long' })}`)}</div>
+      ${occasion ? occasionBadge(occasion) : ''}
       ${list.slice(0, MAX_CHIPS).map(taskChip).join('')}
       ${more > 0 ? `<button class="more" data-act="open-day" data-date="${esc(d)}">+${more} more</button>` : ''}
     </div>`;
@@ -33,6 +39,7 @@ export function render(el) {
   const habits = habitTotals(days.filter((d) => d <= today));
   const yearGoals = store.state.goals.filter((g) => (g.month || '').startsWith(ym.slice(0, 4)));
   const upcoming = tasksIn(today, addDays(today, 30)).filter((t) => t.event && !t.done);
+  const occasions = occasionsIn(today, FAR_FUTURE);
 
   el.innerHTML = `
   <div class="grid">
@@ -53,6 +60,8 @@ export function render(el) {
       <button class="btn mt" data-act="month-today">This month</button>
       <h4>Upcoming events (30 days)</h4>
       <div class="list">${upcoming.length ? upcoming.map((t) => taskRow(t, { showDate: true })).join('') : empty('Tick "show as event" on a task (mock tests, classes, exam dates) to see it here.')}</div>
+      <div class="spread mt"><h4>Occasions</h4><button class="btn small" data-act="occasion-new">${icon('plus')} Add occasion</button></div>
+      <div class="list">${occasions.length ? occasions.map(occasionRow).join('') : empty('Birthdays, weddings, festivals: add a special day and the dashboard makes it a no-study or light-study day.')}</div>
     </div>
     <div class="card s9"><h3>${fmt(`${ym}-01`, { month: 'long', year: 'numeric' })}</h3>${calendar(ym)}</div>
   </div>`;

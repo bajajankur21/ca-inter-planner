@@ -39,6 +39,7 @@ function defaults() {
     sessions: [],      // {id,date,minutes,paper,label,distractions,ts}
     skills: [],        // {id,name,goal,length,start,days:['YYYY-MM-DD']}  days = manual "practised" ticks
     reminderLog: [],   // newest last: {key,taskId,kind,title,message,at,status:'shown'|'quiet'|'skipped',response}
+    occasions: [],     // special days: {id,date:'YYYY-MM-DD',name,study:'off'|'light'} (no-study or light-study day)
   };
 }
 

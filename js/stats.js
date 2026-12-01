@@ -2,8 +2,21 @@
 import { store } from './store.js';
 import { todayKey, dateKey, daysBetween, addDays, pct } from './util.js';
 import { dayMode, isSunday, SATURDAY, SUNDAY } from './dayMode.js';
+import { occasionGoal } from './occasions.js';
 
-export const STAGES = [['read', 'Read'], ['r1', 'R1'], ['r2', 'R2'], ['r3', 'R3'], ['mtp', 'MTP / Qs']];
+/**
+ * The steps of every chapter, in order. `key` is what is saved in chapter.marks and must never change: 'read' and 'mtp'
+ * are the keys of the older "Read" and "MTP / Qs" columns, so ticks made before the rename stay exactly where they were.
+ */
+export const STAGES = [
+  { key: 'read', short: 'Lecture', name: 'Lecture', does: 'Watch the lecture' },
+  { key: 'notes', short: 'Notes', name: 'Notes', does: 'Complete notes in your notebook' },
+  { key: 'r1', short: 'R1', name: 'Revision 1', does: 'Revise the lecture the same day' },
+  { key: 'r2', short: 'R2', name: 'Revision 2', does: 'Revise the lecture the following day' },
+  { key: 'r3', short: 'R3', name: 'Revision 3', does: 'Revise on Sunday' },
+  { key: 'mtp', short: 'Q bank', name: 'Question bank', does: 'Complete all the questions in the question bank' },
+  { key: 'test', short: 'Test', name: 'Test', does: 'Weekly test' },
+];
 
 const sum = (list, fn) => list.reduce((acc, x) => acc + fn(x), 0);
 
@@ -14,7 +27,7 @@ export const minutesForPaper = (paperId) => sum(store.state.sessions.filter((s) 
 export const hoursLabel = (min) => (min >= 60 ? `${Math.floor(min / 60)}h ${min % 60 ? `${min % 60}m` : ''}`.trim() : `${min}m`);
 
 // ---------- syllabus ----------
-const marksDone = (chapter) => STAGES.filter(([k]) => chapter.marks?.[k]).length;
+const marksDone = (chapter) => STAGES.filter(({ key }) => chapter.marks?.[key]).length;
 export const paperPct = (paper) => pct(sum(paper.chapters, marksDone), paper.chapters.length * STAGES.length);
 export function syllabusPct() {
   const { papers } = store.state;
@@ -27,10 +40,11 @@ export function daysToExam() {
   return examDate ? daysBetween(todayKey(), examDate) : null;
 }
 
-/** Study goal for a day: the usual goal Mon-Fri, the light goal on Saturday, nothing on Sunday. */
+/** Study goal for a day: the usual goal Mon-Fri, the light goal on Saturday, nothing on Sunday, lowered by an occasion. */
 export function goalHoursFor(key) {
   const { dailyGoalHours, saturdayGoalHours } = store.state.profile;
-  return { [SATURDAY]: saturdayGoalHours, [SUNDAY]: 0 }[dayMode(key)] ?? dailyGoalHours;
+  const usual = { [SATURDAY]: saturdayGoalHours, [SUNDAY]: 0 }[dayMode(key)] ?? dailyGoalHours;
+  return occasionGoal(key, usual, saturdayGoalHours);
 }
 
 // ---------- habits ----------

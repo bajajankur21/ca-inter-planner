@@ -7,17 +7,21 @@ import { $, esc, ring, barRow, empty, pct, todayKey, weekDays, fmt, onAction, on
 import { tasksOn, doneCount, taskRow, addTask, overdueCard } from '../tasks.js';
 import { minutesOn, hoursLabel, syllabusPct, paperPct, daysToExam, habitTotals, streak, weekHabits, goalHoursFor } from '../stats.js';
 import { dayMode, ofTheDay, MODES, SATURDAY, SUNDAY } from '../dayMode.js';
+import { occasionOn, occasionHero, upcomingNote } from '../occasions.js';
 import { renderSunday } from './sunday.js';
 
-// Weekday, Saturday (light study) and Sunday (rest) each get their own title; app.js calls this on every render.
-export const title = () => MODES[dayMode(todayKey())].title;
+// Weekday, Saturday (light study), Sunday (rest) and occasions each get their own title; app.js calls this on every render.
+export const title = () => (occasionOn(todayKey()) ? 'A special day. Enjoy it.' : MODES[dayMode(todayKey())].title);
 
 const metric = kpiCard;
 
 function heroHtml() {
   const { name } = store.state.profile;
+  const today = todayKey();
+  const occasion = occasionOn(today);
+  if (occasion) return occasionHero(occasion, name, upcomingNote(today));
   const days = daysToExam();
-  const sat = dayMode(todayKey()) === SATURDAY ? MODES[SATURDAY] : null;
+  const sat = dayMode(today) === SATURDAY ? MODES[SATURDAY] : null;
   const headline = sat ? ofTheDay(sat.headlines) : days == null ? 'Make room for the CA you are becoming.' : days > 0 ? `${days} days to go. You have got this.` : days === 0 ? 'It is exam day. Breathe. You prepared for this.' : 'Exam done! Time to set the next target.';
   return `<div class="hero">
     <div class="eyebrow">${sat ? sat.eyebrow : 'Welcome back'}${name ? `, ${esc(name)}` : ''}</div>
@@ -25,6 +29,7 @@ function heroHtml() {
     <div class="muted">${sat ? sat.note : 'Plans, papers, habits and focus in one cosy place.'}</div>
     <div class="slogan">${sat ? sat.slogan : 'I think I can, I know I can.'}</div>
     ${days == null ? '<a class="btn primary mt" href="#settings">Set your exam date</a>' : ''}
+    ${upcomingNote(today)}
   </div>`;
 }
 
@@ -64,7 +69,7 @@ export function render(el) {
     ${overdueCard()}
     ${metric(ring(pct(done, tt.length), `${pct(done, tt.length)}%`), `${done}/${tt.length}`, "Today's tasks")}
     ${metric(ring(habitsToday.pct, `${habitsToday.pct}%`, { color: '#a9d3a5' }), `${habitsToday.done}/${habits.length}`, 'Habits today')}
-    ${metric(ring(pct(mins, goalMins), hoursLabel(mins), { color: '#c3b3e3' }), hoursLabel(mins), `Focus today, goal ${goalHours}h`)}
+    ${metric(ring(pct(mins, goalMins), hoursLabel(mins), { color: '#c3b3e3' }), hoursLabel(mins), goalHours > 0 ? `Focus today, goal ${goalHours}h` : 'Focus today, no study target')}
     ${metric(ring(syl, `${syl}%`, { color: '#f5d27a' }), `${syl}%`, 'Syllabus ticked')}
 
     <div class="card s5"><h3>Today's top 3</h3>

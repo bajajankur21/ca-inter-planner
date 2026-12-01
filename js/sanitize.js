@@ -80,6 +80,7 @@ export function sanitizeState(raw, base, newId) {
     reminderLog: each(raw.reminderLog, (r) => fields(r, {
       key: (v) => (typeof v === 'string' && KEY.test(v) ? v : fix(newId())), taskId: ref, kind: token('start'), at: num(0),
     })),
+    occasions: each(raw.occasions, (o) => fields(o, { id, date, study: token('off') })),
   };
   return { state, repairs };
 }

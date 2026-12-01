@@ -6,6 +6,7 @@ import { $, esc, ring, barRow, empty, pct, todayKey, addDays, fmt, icon, onActio
 import { tasksOn, tasksIn, doneCount, taskRow, addTask, overdueCard } from '../tasks.js';
 import { minutesOn, hoursLabel, habitTotals, sundayHabits, sundaysDone, goalHoursFor } from '../stats.js';
 import { MODES, SUNDAY, ofTheDay } from '../dayMode.js';
+import { occasionOn, occasionHero, upcomingNote } from '../occasions.js';
 import { addHabit } from './habits.js';
 
 const M = MODES[SUNDAY];
@@ -14,11 +15,15 @@ const lastDays = (today, n) => Array.from({ length: n }, (_, i) => addDays(today
 
 function heroHtml() {
   const { name } = store.state.profile;
+  const today = todayKey();
+  const occasion = occasionOn(today);
+  if (occasion) return occasionHero(occasion, name, upcomingNote(today));
   return `<div class="hero">
     <div class="eyebrow">${M.eyebrow}${name ? `, ${esc(name)}` : ''}</div>
     <h3>${ofTheDay(M.headlines)}</h3>
     <div class="muted">${M.note}</div>
     <div class="slogan">${M.slogan}</div>
+    ${upcomingNote(today)}
   </div>`;
 }
 
