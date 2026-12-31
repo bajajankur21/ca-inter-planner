@@ -77,6 +77,7 @@ export function sanitizeState(raw, base, newId) {
     habit: (h) => fields(h, { id, days: dates, schedule: token('week') }),
     doubt: (d) => fields(d, { id, paper: ref, chapter: ref, lecture: ref, date }),
     mistake: (m) => fields(m, { id, paper: ref, chapter: ref, source: token('qbank'), date }),
+    mock: (m) => fields(m, { id, paper: ref, kind: token('mock'), date, marks: num(null), outOf: num(100) }),
     bcom: (b) => fields(b, {
       id, examDate: date, examTime: time,
       topics: (l) => each(l, (t) => fields(t, { id, status: token('todo') })),
@@ -103,8 +104,8 @@ export function sanitizeState(raw, base, newId) {
     // could track her, or script) cannot come from the app, so that image is dropped.
     vision: each(raw.vision, (v) => fields(v, { id })).filter((v) => (typeof v.src === 'string' && IMAGE.test(v.src)) || fix(false)),
     papers: each(raw.papers, (p) => fields(p, { id, color: color(p), examDate: date, examTime: time, chapters: (list) => each(list, clean.chapter) })),
-    sessions: each(raw.sessions, (s) => fields(s, { id, date, paper: ref, task: ref, chapter: ref, lecture: ref, minutes: num(0), ts: num(0) })),
-    skills: each(raw.skills, (k) => fields(k, { id, start: date, length: num(30), days: dates })),
+    sessions: each(raw.sessions, (s) => fields(s, { id, date, paper: ref, task: ref, chapter: ref, lecture: ref, minutes: num(0), ts: num(0) })), // note: free text
+    skills: each(raw.skills, (k) => fields(k, { id, start: date, length: num(30), days: dates, paused: (v) => v === true })),
     reminderLog: each(raw.reminderLog, (r) => fields(r, {
       key: (v) => (typeof v === 'string' && KEY.test(v) ? v : fix(newId())), taskId: ref, kind: token('start'), at: num(0),
     })),
@@ -115,6 +116,7 @@ export function sanitizeState(raw, base, newId) {
     ...(raw.library !== undefined && { library: each(raw.library, clean.library) }),
     ...(raw.doubts !== undefined && { doubts: each(raw.doubts, clean.doubt) }),
     ...(raw.mistakes !== undefined && { mistakes: each(raw.mistakes, clean.mistake) }),
+    ...(raw.mocks !== undefined && { mocks: each(raw.mocks, clean.mock) }),
     ...(raw.trash !== undefined && { trash: each(raw.trash, trashEntry).filter((e) => e !== null) }),
     ...(raw.muse !== undefined && { muse: isObject(raw.muse) ? fields(raw.muse, {
       noteDate: date,

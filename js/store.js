@@ -27,7 +27,7 @@ const recolor = (p) => (p && OLD_PAPER_COLORS[p.id] && p.color === OLD_PAPER_COL
 const BACKUP_APPS = ['ca-atelier', 'ca-inter-hq'];
 
 export const BLANK_DAY = Object.freeze({
-  water: 0, mood: '', wake: '', bed: '', affirmation: '', notes: '', workout: '', wins: '',
+  water: 0, mood: '', energy: '', wake: '', bed: '', affirmation: '', notes: '', workout: '', wins: '',
   meals: Object.freeze({ breakfast: '', lunch: '', snacks: '', dinner: '' }),
 });
 
@@ -49,8 +49,8 @@ function defaults() {
     goals: [],         // {id,title,area,month,done,steps:[{id,text,done}]}
     vision: [],        // {id,src,caption}
     papers: PAPERS.map(([id, short, name, group, color]) => ({ id, short, name, group, color, chapters: [] })),
-    sessions: [],      // {id,date,minutes,paper,label,distractions,ts}
-    skills: [],        // {id,name,goal,length,start,days:['YYYY-MM-DD']}  days = manual "practised" ticks
+    sessions: [],      // {id,date,minutes,paper,chapter?,lecture?,task?,label,note?,distractions,ts}
+    skills: [],        // {id,name,goal,length,start,days:['YYYY-MM-DD'],paused?}  days = manual "practised" ticks; one active at a time
     reminderLog: [],   // newest last: {key,taskId,kind,title,message,at,status:'shown'|'quiet'|'skipped',response}
     occasions: [],     // special days: {id,date:'YYYY-MM-DD',name,study:'off'|'light'|'normal'}
     bcom: { subjects: [] }, // {id,name,examDate,examTime,topics:[{id,name,status}],questions:[{id,text,done}]}
@@ -58,6 +58,7 @@ function defaults() {
     trash: [],         // deleted things, kept 30 days: {id,kind,from,item,deletedAt} (js/trash.js)
     doubts: [],        // {id,text,paper,chapter,lecture,date,resolved,answer}
     mistakes: [],      // {id,text,fix,paper,chapter,source,date,revised}
+    mocks: [],         // MTP/RTP/past paper attempts: {id,kind,paper,title,date,marks|null,outOf,notes} (pages/mocks.js)
     muse: { note: '', noteDate: '', share: null }, // Share with Muse: pasted note + last share choices (js/muse.js)
   };
 }

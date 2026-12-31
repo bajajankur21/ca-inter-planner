@@ -40,16 +40,21 @@ export function render(el) {
   const { goals, vision } = store.state;
   const achieved = goals.filter(isAchieved).length;
   const year = view.goalYear;
+  // Only areas she has goals in get a card; the rest wait behind an "Add a goal in" button.
+  const used = AREAS.filter(([k]) => goals.some((g) => g.area === k));
+  const unused = AREAS.filter(([k]) => !goals.some((g) => g.area === k));
   el.innerHTML = `
   <div class="grid">
     <div class="card s4 center">${ring(pct(achieved, goals.length), `${achieved} / ${goals.length}`, { big: true })}<h3 class="mt">Goals achieved</h3>
       <button class="btn primary" data-act="goal-new">${icon('plus')} New goal</button></div>
-    <div class="card s8"><h3>Areas of life</h3><div class="stack">${AREAS.map(([k, label, color]) => {
+    <div class="card s8"><h3>Areas of life</h3><div class="stack">${used.length ? used.map(([k, label, color]) => {
       const list = goals.filter((g) => g.area === k);
       return barRow(label, pct(list.filter(isAchieved).length, list.length), color, `${list.filter(isAchieved).length}/${list.length}`);
-    }).join('')}</div></div>
+    }).join('') : '<p class="muted">Start with one or two goals. There is no need to fill every area.</p>'}</div>
+      ${unused.length ? `<div class="chips mt" role="group" aria-label="Add a goal in another area"><span class="muted small">Add a goal in:</span>
+        ${unused.map(([k, label]) => `<button class="btn small" data-act="goal-new" data-area="${esc(k)}">${icon('plus')} ${esc(label)}</button>`).join('')}</div>` : ''}</div>
   </div>
-  <div class="grid mt">${AREAS.map(([k, label, color]) => {
+  <div class="grid mt">${used.map(([k, label, color]) => {
     const list = goals.filter((g) => g.area === k);
     return `<div class="card s4 area" style="--area:${esc(color)}"><div class="spread"><h3>${esc(label)}</h3><button class="icon-btn" data-act="goal-new" data-area="${esc(k)}" aria-label="Add goal to ${esc(label)}">${icon('plus')}</button></div>
       <div class="stack">${list.length ? list.map(goalCard).join('') : empty('No goals here yet.')}</div></div>`;
@@ -60,7 +65,8 @@ export function render(el) {
     <button class="icon-btn" data-act="goal-year" data-n="1" aria-label="Next year">${icon('right')}</button></div></div>
   <div class="card"><div class="yeargrid">${yearAtGlance(year)}</div></div>
 
-  <div class="sect"><h3>Vision board</h3>
+  <div class="sect"><div><h3>Vision board</h3>
+    <p class="muted small">Pictures stay on this device only (they are too big to sync), so they won't appear on your other devices. They are included in a backup download.</p></div>
     <label class="btn primary">${icon('image')} Add images<input type="file" accept="image/*" multiple data-change="vision-add" class="sr-only"></label></div>
   <div class="card">${vision.length ? `<div class="vision">${vision.filter((v) => String(v.src).startsWith('data:image/')).map((v) => `<figure>
       <img src="${esc(v.src)}" alt="${esc(v.caption || 'Vision board image')}" loading="lazy">

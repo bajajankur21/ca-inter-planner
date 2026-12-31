@@ -5,7 +5,8 @@ import { store } from './store.js';
 import { esc, fmt, fmtTime, todayKey, addDays, icon, onAction, toast, plural, openModal } from './util.js';
 import * as timer from './focusTimer.js';
 import { go } from './router.js';
-import { nextTaskOf, carryTargets, restartPlan, setupSteps } from './today.js';
+import { nextTaskOf, carryTargets, restartPlan, setupSteps, planningWeekStart } from './today.js';
+import { shareButton } from './museUi.js';
 import { dayInfoFor, studyDayFrom, revisionBuckets } from './stats.js';
 import { isStudyTask, overdueTasks, setDone } from './tasks.js';
 import { undoable } from './trash.js';
@@ -46,7 +47,7 @@ export function nextTaskCard() {
 onAction('focus-task', (el) => {
   const task = store.state.tasks.find((t) => t.id === el.dataset.id);
   if (!task) return;
-  timer.setStudy({ paper: task.paper || '', label: task.title, task: task.id });
+  timer.setStudy({ paper: task.paper || '', chapter: task.chapter || '', label: task.title, task: task.id });
   go('focus');
 });
 onAction('task-done', (el) => setDone(el.dataset.id, true));
@@ -136,3 +137,18 @@ export function setupCard() {
       ${x.done ? `<span>${esc(x.label)}</span>` : `<a href="${esc(x.href)}">${esc(x.label)}</a>`}</li>`).join('')}</ul></div>`;
 }
 onAction('setup-dismiss', () => store.update((s) => { s.profile.setupDismissed = true; }));
+
+// ---------- weekly planning: Saturday evening or Monday morning, so Sunday stays pure rest ----------
+export function weekPlanCard(now = new Date()) {
+  const today = todayKey();
+  const start = planningWeekStart(today, now.getDay(), now.getHours());
+  if (!start) return '';
+  const end = addDays(start, 5); // Monday to Saturday
+  const planned = store.state.tasks.filter((t) => t.date >= start && t.date <= end).length;
+  return `<div class="card s12 week-plan-card"><div class="spread"><h3>Plan the week ahead</h3>
+    <span class="muted">${esc(fmt(start, { day: 'numeric', month: 'short' }))} to ${esc(fmt(end, { day: 'numeric', month: 'short' }))}</span></div>
+    <p>${planned ? `${plural(planned, 'task')} planned so far.` : 'Nothing planned yet.'} Ten calm minutes now, and Sunday stays completely free.</p>
+    <div class="row"><button class="btn primary" data-act="open-week" data-date="${esc(start)}">Open the week</button>
+      ${shareButton('custom', { from: start, to: end, label: 'Share the week with Muse' })}</div></div>`;
+}
+onAction('open-week', (el) => go('weekly', { date: el.dataset.date }));

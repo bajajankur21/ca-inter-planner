@@ -1,6 +1,7 @@
 // Pure rules for the dashboard's "what now" cards: next task, restart plan, carry-forward, first-time checklist.
 // No DOM, no store (node unit-tests it). Times are local: 'YYYY-MM-DD' + 'HH:MM'.
 import { minutesOf } from './schedule.js';
+import { addDays } from './util.js';
 
 const RANK = { highest: 0, high: 1, medium: 2, low: 3 };
 const byPriority = (a, b) => (RANK[a.priority] ?? 2) - (RANK[b.priority] ?? 2);
@@ -48,4 +49,15 @@ export function setupSteps(state, tomorrow) {
     { id: 'habits', label: 'Add a few habits', done: habits.length > 0, href: '#habits' },
     { id: 'tomorrow', label: 'Plan tomorrow', done: tasks.some((t) => t.date === tomorrow), href: '#daily' },
   ];
+}
+
+/**
+ * Weekly planning happens on Saturday evening (from 4 PM) or Monday morning (before 1 PM), never on Sunday, which
+ * is rest. Returns the Monday that starts the week to plan, or '' outside those windows.
+ * @param {string} today 'YYYY-MM-DD'  @param {number} weekday 0 = Sunday  @param {number} hour 0-23
+ */
+export function planningWeekStart(today, weekday, hour) {
+  if (weekday === 6 && hour >= 16) return addDays(today, 2);
+  if (weekday === 1 && hour < 13) return today;
+  return '';
 }

@@ -26,6 +26,7 @@ function skillCard(skill, today) {
   const labelHtml = esc(skill.name);
   return `<div class="card s4 skill">
     <div class="spread"><h3>${labelHtml}</h3><span class="row">
+      <button class="btn small" data-act="skill-pause" data-id="${esc(skill.id)}" aria-label="Pause ${labelHtml}">Pause</button>
       <button class="icon-btn" data-act="skill-edit" data-id="${esc(skill.id)}" aria-label="Edit ${labelHtml}">${icon('edit')}</button>
       <button class="icon-btn" data-act="skill-del" data-id="${esc(skill.id)}" aria-label="Delete ${labelHtml}">${icon('x')}</button></span></div>
     ${skill.goal ? `<p class="muted">${esc(skill.goal)}</p>` : ''}
@@ -46,18 +47,29 @@ function skillCard(skill, today) {
 
 export function render(el) {
   const today = todayKey();
-  const { skills } = store.state;
+  const active = activeSkills();
+  const paused = store.state.skills.filter((s) => s.paused);
   el.innerHTML = `<div class="hero"><div class="eyebrow">Skill sprint</div><h3>Pick a skill. Show up daily. Watch the streak grow.</h3>
     <div class="muted">Give a skill a sprint (say 30 days) and add today's learning as a task. It shows on your dashboard and planner,
     and finishing it counts for your streak. Add a time to it and you get reminders too.</div>
     <button class="btn primary mt" data-act="skill-new">${icon('plus')} Start a skill sprint</button></div>
-  <div class="grid">${skills.length ? skills.map((s) => skillCard(s, today)).join('')
-    : `<div class="card s12">${empty('No sprint yet. Excel, spoken English, typing speed, anything you want to get better at.')}</div>`}</div>`;
+  <div class="grid">${active.length ? active.map((s) => skillCard(s, today)).join('')
+    : `<div class="card s12">${empty(paused.length ? 'No active sprint. Resume a paused one below or start a new one.' : 'No sprint yet. Excel, spoken English, typing speed, anything you want to get better at.')}</div>`}</div>
+  ${paused.length ? `<div class="card mt"><h3>Paused sprints</h3><p class="muted">One sprint at a time keeps it doable. These keep their progress.</p>
+    <div class="list">${paused.map((s) => `<div class="item"><span class="grow">${esc(s.name)} <small class="muted">${plural(skillDays(s).length, 'day')} practised</small></span>
+      <button class="btn small" data-act="skill-resume" data-id="${esc(s.id)}">Resume</button>
+      <button class="icon-btn" data-act="skill-del" data-id="${esc(s.id)}" aria-label="Delete ${esc(s.name)}">${icon('x')}</button></div>`).join('')}</div></div>` : ''}`;
 }
+
+/** Sprints that are not paused. Normally one: starting or resuming a sprint pauses the others. */
+const activeSkills = () => store.state.skills.filter((s) => !s.paused);
+const pauseOthers = (st, keepId) => st.skills.forEach((x) => { if (x.id !== keepId) x.paused = true; });
 
 function openSkillForm(existing) {
   const s = { name: '', goal: '', length: DEFAULT_LENGTH, ...existing };
-  const body = `${field({ label: 'Skill', name: 'name', value: s.name, required: true, placeholder: 'e.g. Advanced Excel' })}
+  const current = existing ? [] : activeSkills();
+  const body = `${current.length ? `<p class="muted">Starting this pauses ${current.map((x) => `"${esc(x.name)}"`).join(', ')}. You can resume it any time.</p>` : ''}
+    ${field({ label: 'Skill', name: 'name', value: s.name, required: true, placeholder: 'e.g. Advanced Excel' })}
     ${field({ label: 'Daily target (optional)', name: 'goal', value: s.goal, placeholder: 'e.g. 20 minutes, one lesson' })}
     ${field({ label: 'Sprint length', name: 'length', type: 'select', value: String(s.length), choices: LENGTHS.map((n) => [String(n), `${n} days`]) })}`;
   openModal(existing ? 'Edit skill sprint' : 'New skill sprint', body, (d) => {
@@ -65,7 +77,11 @@ function openSkillForm(existing) {
     if (!patch.name) return false;
     store.update((st) => {
       if (existing) Object.assign(st.skills.find((x) => x.id === existing.id), patch);
-      else st.skills.push({ id: uid(), start: todayKey(), days: [], ...patch });
+      else {
+        const id = uid();
+        pauseOthers(st, id);
+        st.skills.push({ id, start: todayKey(), days: [], ...patch });
+      }
     });
     toast(existing ? 'Sprint updated' : `Day 1 of ${patch.length}. Add today's learning below.`);
   }, { submitLabel: existing ? 'Save' : 'Start sprint' });
@@ -82,6 +98,19 @@ onAction('skill-del', (el) => {
     s.skills = s.skills.filter((x) => x.id !== skill.id);
     s.tasks.forEach((t) => { if (t.skill === skill.id) t.skill = ''; });
   });
+});
+onAction('skill-pause', (el) => {
+  store.update((s) => { const k = s.skills.find((x) => x.id === el.dataset.id); if (k) k.paused = true; });
+  toast('Sprint paused. Its progress is kept.');
+});
+onAction('skill-resume', (el) => {
+  const others = activeSkills().filter((x) => x.id !== el.dataset.id);
+  store.update((s) => {
+    pauseOthers(s, el.dataset.id);
+    const k = s.skills.find((x) => x.id === el.dataset.id);
+    if (k) delete k.paused;
+  });
+  toast(others.length ? `Resumed. ${others.map((x) => x.name).join(', ')} paused for now.` : 'Resumed. Welcome back!');
 });
 onAction('skill-tick', (el) => store.update((s) => {
   const skill = s.skills.find((x) => x.id === el.dataset.id);

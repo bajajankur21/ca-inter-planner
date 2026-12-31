@@ -9,6 +9,7 @@ export const title = 'Make space for what matters today.';
 
 const HOURS = Array.from({ length: 19 }, (_, i) => i + 5); // 5 AM .. 11 PM
 export const MOODS = ['Great', 'Productive', 'Calm', 'Okay', 'Tired', 'Stressed', 'Low'];
+export const ENERGY = ['High', 'Okay', 'Low'];
 const MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['snacks', 'Snacks'], ['dinner', 'Dinner']];
 
 const glass = (n, filled) => `<button class="glass${filled ? ' on' : ''}" data-act="water" data-n="${esc(n)}" aria-label="Glass ${esc(n)}" aria-pressed="${esc(filled)}">
@@ -72,6 +73,7 @@ export function render(el) {
     <div class="s4 stack">
       <div class="card"><h3>Mood &amp; affirmation</h3>
         <label class="lbl">Feeling<select class="field" data-change="day-field" data-field="mood">${options([['', 'How do you feel?'], ...MOODS.map((m) => [m, m])], day.mood)}</select></label>
+        <label class="lbl">Energy<select class="field" data-change="day-field" data-field="energy">${options([['', 'How is your energy?'], ...ENERGY.map((m) => [m, m])], day.energy)}</select></label>
         ${textField('Affirmation', 'affirmation', day.affirmation, 'I am calm, prepared and capable.')}
         <div class="form2 mt">${textField('Wake up', 'wake', day.wake, '', 'time')}${textField('Bed time', 'bed', day.bed, '', 'time')}</div>
       </div>

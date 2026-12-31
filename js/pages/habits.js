@@ -10,6 +10,14 @@ import { moveToTrash } from '../trash.js';
 export const title = 'Small steps, strong streaks.';
 const MAX_HABITS = { week: 12, sunday: 6 };
 const WEEK_COLORS = ['var(--wk1)', 'var(--wk2)', 'var(--wk3)', 'var(--wk4)', 'var(--wk5)'];
+// Optional starting points: nothing is added until she taps one, and each can be renamed or deleted after.
+export const PRESETS = ['Gym', 'Morning walk', 'Evening walk', 'Revision', 'Water', 'Sleep on time', 'No phone after 10 PM'];
+
+/** Done / possible over the last 7 days. Rest days (Sunday, occasions, exams) are left out, never counted as missed. */
+export function weekConsistency(h, today) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, -i)).filter((d) => !habitRestDay(d));
+  return { done: days.filter((d) => h.days.includes(d)).length, of: days.length };
+}
 
 const weeksOf = (days) => Array.from({ length: Math.ceil(days.length / 7) }, (_, i) => days.slice(i * 7, i * 7 + 7));
 
@@ -27,7 +35,9 @@ function habitCell(h, d, today) {
 function habitRow(h, weeks, today) {
   const sundayOnly = isSundayHabit(h);
   const nameHtml = esc(h.name);
-  const badge = sundayOnly ? `<span class="tag">Sun</span> <span class="time">${plural(sundaysDone(h), 'Sunday')}</span>` : `<span class="time">${icon('flame')} ${streak(h.days)}</span>`;
+  const wk = weekConsistency(h, todayKey());
+  const badge = sundayOnly ? `<span class="tag">Sun</span> <span class="time">${plural(sundaysDone(h), 'Sunday')}</span>`
+    : `<span class="time" title="Done on ${wk.done} of the last ${wk.of} habit days (rest days not counted)">${wk.done}/${wk.of} this week</span> <span class="time">${icon('flame')} ${streak(h.days)}</span>`;
   const pause = sundayOnly ? `<button class="icon-btn" data-act="habit-pause" data-id="${esc(h.id)}" aria-pressed="${Boolean(h.paused)}" aria-label="${h.paused ? 'Resume' : 'Pause'} ${nameHtml}" title="${h.paused ? 'Paused: resume' : 'Pause this Sunday habit'}">${icon(h.paused ? 'right' : 'moon')}</button>` : '';
   return `<tr class="${sundayOnly ? 'sunrow' : ''}${h.paused ? ' paused' : ''}"><th class="hname"><div class="hn">
       <button class="linklike" data-act="habit-rename" data-id="${esc(h.id)}" title="Rename">${nameHtml}</button>
@@ -85,6 +95,7 @@ export function render(el) {
     <div class="addrow habit-add"><input class="field" id="newHabit" placeholder="New habit, e.g. 6 hours study" aria-label="New habit">
       <select class="field" id="newHabitWhen" aria-label="When"><option value="week">Every day (Sunday optional)</option><option value="sunday">Sundays only</option></select>
       <button data-act="habit-add">${icon('plus')} Habit</button></div>
+    ${presetRow(s.habits)}
   </div>
   ${s.habits.length ? `
   <div class="grid">${kpis(days, today)}</div>
@@ -100,6 +111,13 @@ export function render(el) {
 }
 
 const findHabit = (s, id) => s.habits.find((h) => h.id === id);
+
+function presetRow(habits) {
+  const have = new Set(habits.map((h) => h.name.trim().toLowerCase()));
+  const left = PRESETS.filter((name) => !have.has(name.toLowerCase()));
+  return left.length ? `<div class="chips mt" role="group" aria-label="Quick add a habit"><span class="muted small">Quick add:</span>
+    ${left.map((name) => `<button class="btn small" data-act="habit-preset" data-k="${esc(name)}">${icon('plus')} ${esc(name)}</button>`).join('')}</div>` : '';
+}
 
 /** Add a regular ('week') or Sunday-only habit. Shared with the Sunday dashboard. Returns false when that set is full. */
 export function addHabit(name, schedule = 'week') {
@@ -117,6 +135,7 @@ onAction('habit-add', () => {
   const name = document.getElementById('newHabit').value.trim();
   if (name) addHabit(name, document.getElementById('newHabitWhen').value);
 });
+onAction('habit-preset', (el) => { if (addHabit(el.dataset.k)) toast(`"${el.dataset.k}" added. Rename or delete it any time.`); });
 // Sunday habits only: a paused one is hidden from the Sunday check-in and never counts.
 onAction('habit-pause', (el) => store.update((s) => {
   const h = findHabit(s, el.dataset.id);

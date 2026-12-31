@@ -13,6 +13,7 @@ const KINDS = {
   chapter: { name: 'Chapter', list: (s, from) => s.papers.find((p) => p.id === from)?.chapters, label: (x) => x.name },
   doubt: { name: 'Doubt', list: (s) => s.doubts, label: (x) => x.text },
   mistake: { name: 'Mistake', list: (s) => s.mistakes, label: (x) => x.text },
+  mock: { name: 'Mock / paper', list: (s) => s.mocks, label: (x) => x.title },
   bcom: { name: 'B.Com subject', list: (s) => s.bcom.subjects, label: (x) => x.name },
   habit: { name: 'Habit', list: (s) => s.habits, label: (x) => x.name },
 };

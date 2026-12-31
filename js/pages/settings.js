@@ -1,7 +1,8 @@
 // Settings, profile, sync and backup.
 import { store } from '../store.js';
 import { shareButton } from '../museUi.js';
-import { esc, options, toast, undoToast, onAction, onChange, icon, downloadBackup, fmt, dateKey } from '../util.js';
+import { esc, options, toast, undoToast, onAction, onChange, icon, downloadBackup, downloadFile, fmt, dateKey, todayKey, plural } from '../util.js';
+import { calendarEvents, buildIcs } from '../ics.js';
 import { LIMITS, setLengths } from '../focusTimer.js';
 import { invalidate as rebuildFocusRoom } from './focus.js';
 import { KEEP_DAYS, kindName, entryLabel, restoreFromTrash, deleteForever } from '../trash.js';
@@ -37,6 +38,7 @@ export function render(el) {
       Only your Google account can see your data. Vision board photos stay on the device where you added them.</p>
       <p><b data-sync-label></b> <span data-sync-when="in">as <span data-sync-email></span></span></p>
       <p class="muted" data-sync-detail></p>
+      <p class="muted" data-sync-last></p>
       <div class="row">
         <button class="btn primary" data-act="sync-signin" data-sync-when="out">Sign in with Google</button>
         <button class="btn" data-act="sync-signout" data-sync-when="in">Sign out</button>
@@ -47,6 +49,16 @@ export function render(el) {
     <div class="card s12"><h3>Muse</h3>
       <p class="muted">Copy your plan or progress to paste into your chat with Muse, and bring her plan back in. You choose exactly what is shared, and nothing is sent anywhere by the app.</p>
       <div class="row">${shareButton('', { label: 'Share with Muse' })}<button class="btn" data-act="muse-import">Import Muse plan</button><button class="btn" data-act="muse-note">Paste Muse's note</button></div>
+      <details class="mt"><summary>Why can't Muse just look at my planner by herself?</summary>
+        <p class="muted">That would need a small private server for the planner (a Firebase Cloud Function, which needs Firebase's paid plan)
+        and a way for Muse to sign in to it safely. Chat assistants generally can't hold a private key and log in for you, so a link
+        Muse could open would have to be open to anyone who has it. Copy and paste keeps you in charge: nothing leaves the planner until you copy it,
+        and you see exactly what goes.</p></details>
+    </div>
+    <div class="card s12"><h3>Calendar</h3>
+      <p class="muted">Download your exam dates (CA papers and B.Com) and upcoming timed tasks as a calendar file for Apple or Google Calendar.
+      It is a one-time copy, so the planner stays the main place: download again after big changes and the events update.</p>
+      <div class="row"><button class="btn" data-act="ics-export">${icon('calendar')} Export to calendar (.ics)</button></div>
     </div>
     <div class="card s12"><h3>Backup &amp; restore</h3>
       <p class="muted">The planner is always saved in this browser, and in your Google account once you sign in.
@@ -117,6 +129,12 @@ onChange('timer', (el) => {
   if (error) toast(error);
 });
 
+onAction('ics-export', () => {
+  const events = calendarEvents(store.state, todayKey());
+  if (!events.length) return toast('Nothing to export yet. Add exam dates or timed tasks first.');
+  downloadFile(buildIcs(events), `ca-atelier-calendar-${todayKey()}.ics`, 'text/calendar');
+  return toast(`Calendar file ready with ${plural(events.length, 'event')}. Open it to add them to your calendar.`);
+});
 onAction('backup-export', () => {
   downloadBackup(store.exportJson());
   toast('Backup downloaded');

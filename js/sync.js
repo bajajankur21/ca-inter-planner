@@ -1,7 +1,7 @@
 // Cross-device sync: Google sign-in plus one Firestore document per account (users/{uid}).
 // localStorage stays the working copy, so the planner is instant and works offline. This file mirrors it to the cloud.
 import { store } from './store.js';
-import { $$, uid as newRev, toast, downloadBackup, onAction, plural } from './util.js';
+import { $$, uid as newRev, toast, downloadBackup, onAction, plural, dateKey, todayKey, fmt, fmtTime, hhmm } from './util.js';
 import { reconcile, BLANK_META } from './syncCore.js';
 import { FIREBASE_CONFIG, FIREBASE_SDK } from './firebaseConfig.js';
 
@@ -12,10 +12,10 @@ const MAX_DOC_CHARS = 1000000;  // Firestore caps a document at 1 MiB (firestore
 const LABELS = {
   loading: 'Connecting…',
   signedOut: 'Sign in to sync',
-  saving: 'Saving…',
+  saving: 'Syncing…',
   synced: 'Synced',
   offline: 'Offline, will sync later',
-  error: 'Sync problem',
+  error: 'Sync failed',
 };
 
 const readMeta = () => {
@@ -38,18 +38,32 @@ let detail = '';
 
 // ---------- status shown in the header pill and the settings card ----------
 
+/** "3:42 PM" for today, "30 Dec, 3:42 PM" for an earlier day. */
+export function syncedWhen(ts, today = todayKey()) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const time = fmtTime(hhmm(d.getHours(), d.getMinutes()));
+  return dateKey(d) === today ? time : `${fmt(dateKey(d), { day: 'numeric', month: 'short' })}, ${time}`;
+}
+
 /** Fill every [data-sync-*] element. Called on status changes and after each page render. */
 export function paintSync() {
+  const when = user ? syncedWhen(readMeta().syncedAt) : '';
+  const last = when ? `Last synced ${when}` : user ? 'Not synced yet' : '';
   $$('[data-sync-label]').forEach((el) => {
-    el.textContent = LABELS[status];
+    el.textContent = status === 'synced' && when ? `${LABELS.synced} · ${when}` : LABELS[status];
     el.dataset.status = status;
+    if (last) el.title = last;
+    else el.removeAttribute('title');
   });
+  $$('[data-sync-last]').forEach((el) => { el.textContent = status === 'synced' ? '' : last; });
   $$('[data-sync-detail]').forEach((el) => { el.textContent = detail; });
   $$('[data-sync-email]').forEach((el) => { el.textContent = user?.email ?? ''; });
   $$('[data-sync-when]').forEach((el) => { el.hidden = (el.dataset.syncWhen === 'in') !== Boolean(user); });
 }
 
 function setStatus(next, why = '') {
+  if (next === 'synced') writeMeta({ syncedAt: Date.now() }); // only ever set once the cloud copy matches this device
   status = next;
   detail = why;
   paintSync();

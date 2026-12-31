@@ -44,6 +44,7 @@
       <a href="#study" data-p="study"><span class="ico" aria-hidden="true">§</span>Papers &amp; revision</a>
       <a href="#bcom" data-p="bcom"><span class="ico" aria-hidden="true">✎</span>B.Com</a>
       <a href="#doubts" data-p="doubts"><span class="ico" aria-hidden="true">?</span>Doubts &amp; mistakes</a>
+      <a href="#mocks" data-p="mocks"><span class="ico" aria-hidden="true">✓</span>Mocks &amp; past papers</a>
       <a href="#focus" data-p="focus"><span class="ico" aria-hidden="true">◉</span>Focus room &amp; owl</a>
       <div class="navlabel">GROWTH</div>
       <a href="#habits" data-p="habits"><span class="ico" aria-hidden="true">◈</span>Habit tracker</a>
@@ -63,6 +64,7 @@
       </div>
       <div class="top-actions">
         <button class="pill overdue" id="overduePill" data-act="show-overdue" hidden></button>
+        <button class="pill search-pill" data-act="search-open" aria-label="Search everything" title="Search everything (/ or Ctrl+K)">⌕ <span>Search</span></button>
         <a class="pill sync" href="#settings" data-sync-label></a>
         <a class="pill" id="countdownPill" href="#settings"></a>
         <button class="pill primary" data-act="task-new">＋ Add task</button>
@@ -77,6 +79,7 @@
     <section class="page" id="page-library" aria-labelledby="pageTitle"></section>
     <section class="page" id="page-bcom" aria-labelledby="pageTitle"></section>
     <section class="page" id="page-doubts" aria-labelledby="pageTitle"></section>
+    <section class="page" id="page-mocks" aria-labelledby="pageTitle"></section>
     <section class="page" id="page-study" aria-labelledby="pageTitle"></section>
     <section class="page" id="page-focus" aria-labelledby="pageTitle"></section>
     <section class="page" id="page-habits" aria-labelledby="pageTitle"></section>
@@ -89,11 +92,12 @@
 
 <nav class="bottom" aria-label="Quick navigation">
   <a href="#home" data-p="home"><span class="ico" aria-hidden="true">⌂</span>Home</a>
-  <a href="#daily" data-p="daily"><span class="ico" aria-hidden="true">◷</span>Today</a>
+  <a href="#daily" data-p="daily"><span class="ico" aria-hidden="true">◷</span>Planner</a>
   <a href="#study" data-p="study"><span class="ico" aria-hidden="true">§</span>Papers</a>
   <a href="#focus" data-p="focus"><span class="ico" aria-hidden="true">◉</span>Focus</a>
   <button data-act="nav-toggle" aria-controls="side" aria-expanded="false"><span class="ico" aria-hidden="true">⋯</span>More</button>
 </nav>
+<button class="fab" data-act="quick-add" aria-label="Quick add a task or a doubt">＋</button>
 <div class="scrim" data-act="nav-toggle" aria-hidden="true"></div>
 
 <div class="modalbg" id="modalbg" hidden>

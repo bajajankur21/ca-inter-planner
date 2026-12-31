@@ -11,7 +11,7 @@ import { addDays, weekDays, daysBetween, fmt, fmtTime } from './util.js';
 export const CATEGORIES = [
   ['schedule', 'Schedule (timed tasks)'], ['top', 'Top 3'], ['completed', 'Completed tasks'], ['pending', 'Pending tasks'],
   ['revisions', 'Revisions due and waiting'], ['progress', 'Chapter progress'], ['focus', 'Focus time'], ['habits', 'Habits'],
-  ['bcom', 'B.Com exams'], ['goals', 'Goals'], ['mood', 'Mood'], ['sleep', 'Sleep'], ['meals', 'Meals'], ['notes', 'Personal notes'],
+  ['bcom', 'B.Com exams'], ['goals', 'Goals'], ['mood', 'Mood & energy'], ['sleep', 'Sleep'], ['meals', 'Meals'], ['notes', 'Personal notes'],
 ];
 const ON_BY_DEFAULT = ['schedule', 'top', 'completed', 'pending', 'revisions', 'progress', 'focus'];
 export const defaultCats = () => Object.fromEntries(CATEGORIES.map(([k]) => [k, ON_BY_DEFAULT.includes(k)]));
@@ -120,6 +120,7 @@ function dayBlock(state, ctx, key, cats) {
   if (cats.pending) block.pending = mine.filter((t) => !t.done);
   if (cats.focus) block.focusMinutes = state.sessions.filter((s) => s.date === key).reduce((n, s) => n + s.minutes, 0);
   if (cats.mood && rec.mood) block.mood = rec.mood;
+  if (cats.mood && rec.energy) block.energy = rec.energy;
   if (cats.sleep && (rec.wake || rec.bed)) block.sleep = { wake: rec.wake || '', bed: rec.bed || '' };
   if (cats.meals && rec.meals && Object.values(rec.meals).some(Boolean)) block.meals = rec.meals;
   if (cats.notes && (rec.notes || rec.wins)) block.notes = { notes: rec.notes || '', wins: rec.wins || '' };
@@ -175,6 +176,7 @@ function dayText(d) {
   out.push(...bullets('Top 3', d.top), ...bullets('Schedule', d.schedule), ...bullets('Completed', d.completed), ...bullets('Pending', d.pending));
   if (d.focusMinutes !== undefined) out.push(`Focus: ${d.focusMinutes ? hm(d.focusMinutes) : 'none yet'}`);
   if (d.mood) out.push(`Mood: ${d.mood}`);
+  if (d.energy) out.push(`Energy: ${d.energy}`);
   if (d.sleep) out.push(`Sleep: ${d.sleep.bed ? `bed ${fmtTime(d.sleep.bed)}` : ''}${d.sleep.bed && d.sleep.wake ? ', ' : ''}${d.sleep.wake ? `woke ${fmtTime(d.sleep.wake)}` : ''}`);
   if (d.meals) out.push(`Meals: ${Object.entries(d.meals).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join('; ')}`);
   if (d.notes) out.push(...[d.notes.notes && `Notes: ${d.notes.notes}`, d.notes.wins && `Wins: ${d.notes.wins}`].filter(Boolean));

@@ -11,7 +11,7 @@ import { DAY } from '../dayType.js';
 import { occasionHero, upcomingNote } from '../occasions.js';
 import { renderSunday } from './sunday.js';
 import { revisionCard } from '../revisionCard.js';
-import { nextTaskCard, setupCard } from '../todayCards.js';
+import { nextTaskCard, setupCard, weekPlanCard } from '../todayCards.js';
 import { museCard } from '../museUi.js';
 import { bcomCountdownCard } from './bcom.js';
 
@@ -100,6 +100,7 @@ export function render(el) {
     ${setupCard()}
     ${bcomCountdownCard()}
     ${nextTaskCard()}
+    ${weekPlanCard()}
     ${museCard()}
     ${metric(ring(pct(done, tt.length), `${pct(done, tt.length)}%`), `${done}/${tt.length}`, "Today's tasks")}
     ${metric(ring(habitsToday.pct, `${habitsToday.pct}%`, { color: 'var(--c-sage)' }), `${habitsToday.done}/${habits.length}`, 'Habits today')}

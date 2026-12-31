@@ -25,6 +25,7 @@ export const LIMITS = {
 const fresh = (mode, keep = {}) => ({
   mode, running: false, endsAt: 0, total: lengthOf(mode), remaining: lengthOf(mode), startedAt: 0, distractions: 0, hiddenAt: 0,
   cycle: keep.cycle ?? 0, paper: keep.paper ?? '', label: keep.label ?? '', task: keep.task ?? '',
+  chapter: keep.chapter ?? '', lecture: keep.lecture ?? '',
 });
 
 function load() {
@@ -47,12 +48,17 @@ export const onTimer = (fn) => { listeners.add(fn); return () => listeners.delet
 export const status = () => ({ ...run, remaining: secondsLeft() });
 export const clock = (secs) => `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
 
+/** Save a finished session with whatever it was linked to (task, paper, chapter, lecture). Returns the saved session. */
 function logSession(minutes) {
-  store.update((s) => s.sessions.push({
+  const session = {
     id: uid(), date: dateKey(new Date(run.startedAt || Date.now())), minutes,
     paper: run.paper, label: run.label.trim(), distractions: run.distractions, ts: Date.now(),
     ...(run.task && { task: run.task }),
-  }));
+    ...(run.chapter && { chapter: run.chapter }),
+    ...(run.lecture && { lecture: run.lecture }),
+  };
+  store.update((s) => s.sessions.push(session));
+  return session;
 }
 
 function notify(body) {
@@ -101,7 +107,10 @@ export function setMode(mode) {
   return true;
 }
 
+/** Link the session to a paper, chapter, lecture, task or label. A new paper clears the chapter; a new chapter clears the lecture. */
 export function setStudy(patch) {
+  if ('paper' in patch && patch.paper !== run.paper) Object.assign(run, { chapter: '', lecture: '' });
+  if ('chapter' in patch && patch.chapter !== run.chapter) run.lecture = '';
   Object.assign(run, patch);
   save();
 }
@@ -135,21 +144,21 @@ store.subscribe(refreshLength);
 export function endAndSave() {
   if (run.mode !== 'focus' || !run.startedAt) return reset();
   const minutes = Math.floor((run.total - secondsLeft()) / 60);
-  if (minutes >= 1) logSession(minutes);
+  const session = minutes >= 1 ? logSession(minutes) : null;
   run = fresh('focus', run);
   save();
-  emit('saved', { minutes });
+  emit('saved', { minutes, session });
 }
 
 function complete() {
   const { mode } = run;
   if (mode === 'focus') {
-    logSession(Math.round(run.total / 60));
+    const session = logSession(Math.round(run.total / 60));
     const cycle = run.cycle + 1;
     const next = cycle % store.state.timer.longEvery === 0 ? 'long' : 'short';
     run = fresh(next, { ...run, cycle });
     notify('Focus session complete. Time for a break!');
-    emit('complete', { mode, next });
+    emit('complete', { mode, next, session });
   } else {
     run = fresh('focus', { ...run, cycle: mode === 'long' ? 0 : run.cycle });
     notify('Break is over. Ready for the next session?');

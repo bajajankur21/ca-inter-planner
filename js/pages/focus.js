@@ -7,6 +7,7 @@ import { $, esc, ring, empty, options, onAction, onChange, pct, todayKey, toast,
 import { minutesOn, sessionsOn, hoursLabel, goalHoursFor, dayInfoFor } from '../stats.js';
 import { DAY } from '../dayType.js';
 import { paperShort } from '../tasks.js';
+import '../sessionWrap.js';
 
 export const title = 'Focus together, one session at a time.';
 
@@ -91,8 +92,11 @@ function shell() {
       <div class="timer" id="timer" role="timer">${timer.clock(st.remaining)}</div>
       <div class="studying">
         <select class="field" id="studyPaper" data-change="focus-study" aria-label="Paper">${options(papers, st.paper)}</select>
+        <select class="field" id="studyChapter" data-change="focus-study" aria-label="Chapter"></select>
+        <select class="field" id="studyLecture" data-change="focus-study" aria-label="Lecture"></select>
         <input class="field" id="studyLabel" data-change="focus-study" value="${esc(st.label)}" placeholder="What are you studying? e.g. GST - ITC" aria-label="What are you studying">
       </div>
+      <p class="studytask" id="studyTask"></p>
       <div class="timerctrl">
         <button class="start" id="startBtn" data-act="focus-toggle">Start focus</button>
         <button data-act="focus-reset">Reset</button>
@@ -142,6 +146,21 @@ function paint() {
   $('#roomFoot').textContent = st.distractions ? `The owl caught ${plural(st.distractions, 'tab switch', 'tab switches')} this session` : '';
 }
 
+/** Chapter and lecture pickers follow the chosen paper and chapter; the linked task shows with an Unlink button. */
+function paintStudy() {
+  const st = timer.status();
+  const paper = store.state.papers.find((p) => p.id === st.paper);
+  const chapter = paper?.chapters.find((c) => c.id === st.chapter);
+  const chapterSel = $('#studyChapter');
+  chapterSel.innerHTML = options([['', paper ? 'Chapter (optional)' : 'Pick a paper first'], ...(paper?.chapters || []).map((c) => [c.id, c.name])], st.chapter);
+  chapterSel.disabled = !paper?.chapters.length;
+  const lectureSel = $('#studyLecture');
+  lectureSel.innerHTML = options([['', chapter ? 'Lecture (optional)' : 'Lecture'], ...(chapter?.lectures || []).map((l) => [l.id, `${l.no ? `${l.no}. ` : ''}${l.title} (${l.watched || 0}%)`])], st.lecture);
+  lectureSel.disabled = !chapter?.lectures?.length;
+  const task = st.task && store.state.tasks.find((t) => t.id === st.task);
+  $('#studyTask').innerHTML = task ? `For: <b>${esc(task.title)}</b> <button class="btn small" data-act="focus-unlink">Unlink</button>` : '';
+}
+
 /** The goal line under today's focus ring, from the day type (exam, occasion, rest, B.Com window, light, normal). */
 function dayLabel(today) {
   const info = dayInfoFor(today);
@@ -161,7 +180,8 @@ function paintSide() {
   $('#focusToday').innerHTML = `<div class="metric">${ring(pct(mins, goal), hoursLabel(mins), { big: true })}
     <div><strong>${plural(list.length, 'session')}</strong><small>${dayLabel(today)}</small><small>${plural(caught, 'distraction')} caught</small></div></div>`;
   $('#sessionList').innerHTML = list.length
-    ? list.slice().reverse().map((s) => `<div class="item"><span class="grow">${esc(s.label || 'Focus session')}</span>${s.paper ? `<span class="tag">${esc(paperShort(s.paper))}</span>` : ''}<span class="time">${s.minutes}m</span></div>`).join('')
+    ? list.slice().reverse().map((s) => `<div class="item session-row"><span class="grow">${esc(s.label || 'Focus session')}${s.note ? `<small class="chapter-meta">${esc(s.note)}</small>` : ''}</span>${s.paper ? `<span class="tag">${esc(paperShort(s.paper))}</span>` : ''}<span class="time">${s.minutes}m</span>
+      <button class="btn small" data-act="session-wrap" data-id="${esc(s.id)}">${s.note ? 'Edit' : 'What I did'}</button></div>`).join('')
     : empty('No sessions yet today. The owl is waiting.');
 }
 
@@ -216,6 +236,7 @@ export function render(el) {
     say(pick(st.running ? LINES.watch : LINES.sleep));
   }
   paint();
+  paintStudy();
   paintSide();
 }
 
@@ -234,7 +255,11 @@ onAction('focus-skip', () => {
   if (st.running) return toast('Pause first to switch sessions.');
   timer.setMode(st.mode === 'focus' ? 'short' : 'focus');
 });
-onChange('focus-study', () => timer.setStudy({ paper: $('#studyPaper').value, label: $('#studyLabel').value }));
+onChange('focus-study', () => {
+  timer.setStudy({ paper: $('#studyPaper').value, chapter: $('#studyChapter').value, lecture: $('#studyLecture').value, label: $('#studyLabel').value });
+  paintStudy();
+});
+onAction('focus-unlink', () => { timer.setStudy({ task: '' }); paintStudy(); });
 
 /** Save lengths and say when they apply: now for a fresh timer, from the next session for one already started. */
 function applyLengths(patch) {

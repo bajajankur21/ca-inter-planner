@@ -63,3 +63,33 @@ h3 .count.soft{background:var(--pinkbg);color:var(--pink-ink)}
 .muse-rows{display:grid;gap:10px;max-height:60vh;overflow:auto}
 .muse-row{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px}
 .muse-row.warn{border-color:var(--yellow);background:var(--warn-bg,transparent)}
+/* search, quick add, focus links, session wrap-up, mocks, analytics extras */
+.search-pill span{margin-left:2px}
+.search-results{max-height:55vh;overflow:auto}
+.search-hit{width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:8px}
+.search-hit:hover,.search-hit:focus-visible{background:var(--line)}
+.fab{display:none}
+.quick-add .btn{width:100%;justify-content:center}
+.studying{grid-template-columns:1fr 1fr}
+.studying .field:disabled{opacity:.55}
+.studytask{text-align:center;font-size:13px;margin:4px 0 0;min-height:1em}
+.wrap-steps{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0}
+.wrap-steps legend{font-size:12px;color:var(--muted);padding:0 4px}
+.session-row,.mock-row{flex-wrap:wrap}
+.balance-low{color:var(--danger)}
+@media(max-width:650px){
+  .search-pill span{display:none}
+  .studying{grid-template-columns:1fr}
+  .fab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;
+    border:0;background:var(--brown);color:var(--on-accent);font-size:28px;box-shadow:var(--shadow);z-index:21;cursor:pointer}
+  .fab:focus-visible{outline:3px solid var(--pink-ink);outline-offset:3px}
+  .toast{bottom:144px}
+}
+.consist{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin:8px 0;max-width:420px}
+.cdot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;background:var(--line-strong);border:1px solid var(--muted);box-sizing:border-box}
+.consist .cdot{width:auto;aspect-ratio:1}
+.cdot.goal{background:var(--good);border-color:var(--good)}
+.cdot.some{background:color-mix(in srgb,var(--good) 45%,transparent);border-color:var(--good)}
+.cdot.rest{background:none;border-style:dashed}
+.kv{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gentle-note{color:var(--ink-soft);border-left:3px solid var(--accent,var(--muted));padding-left:8px}
