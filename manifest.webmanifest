@@ -1,11 +1,11 @@
 {
-  "name": "CA INTER HQ",
-  "short_name": "CA Inter HQ",
-  "description": "A cosy CA Inter study planner with an owl that keeps you focused.",
+  "name": "CA Atelier",
+  "short_name": "CA Atelier",
+  "description": "A calm CA Inter study space with an owl that keeps you focused.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#faf8f3",
-  "theme_color": "#faf8f3",
+  "background_color": "#171310",
+  "theme_color": "#171310",
   "icons": [{ "src": "icons/owl.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

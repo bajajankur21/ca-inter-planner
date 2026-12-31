@@ -1,6 +1,6 @@
 // Network first, cache as fallback: always the latest version online, still opens offline.
 // Bump CACHE whenever the file list changes, so installed copies pick up the new code.
-const CACHE = 'ca-inter-hq-v6';
+const CACHE = 'ca-inter-hq-v7';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icons/owl.svg',
   './css/base.css', './css/pages.css', './css/owl.css',

@@ -29,7 +29,7 @@ function skillCard(skill, today) {
       <button class="icon-btn" data-act="skill-edit" data-id="${esc(skill.id)}" aria-label="Edit ${labelHtml}">${icon('edit')}</button>
       <button class="icon-btn" data-act="skill-del" data-id="${esc(skill.id)}" aria-label="Delete ${labelHtml}">${icon('x')}</button></span></div>
     ${skill.goal ? `<p class="muted">${esc(skill.goal)}</p>` : ''}
-    <div class="metric">${ring(p.pct, `${p.practised}/${skill.length}`, { color: '#c3b3e3' })}
+    <div class="metric">${ring(p.pct, `${p.practised}/${skill.length}`, { color: 'var(--c-lav)' })}
       <div><strong>${icon('flame')} ${plural(streak(days), 'day')} streak</strong>
       <small>Best ${plural(bestStreak(days), 'day')}</small>
       <small>${p.finished ? `Sprint ended ${fmt(p.end, { day: 'numeric', month: 'short' })}` : `Day ${p.day} of ${skill.length}`}</small></div></div>

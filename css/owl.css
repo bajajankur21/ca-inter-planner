@@ -86,7 +86,7 @@
 .timerctrl{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
 .studying{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;max-width:480px;margin:12px auto}
 .studying .field{background:#ffffff14;border-color:#ffffff33;color:#fff}
-.studying .field option{color:#302b29}
+.studying .field option{color:var(--ink);background:var(--paper)}
 .studying .field::placeholder{color:#d9cdc8}
 .cycle{display:flex;justify-content:center;gap:6px;margin:12px 0 4px}
 .cycle i{width:10px;height:10px;border-radius:50%;background:#ffffff2a}
@@ -96,6 +96,6 @@
 .minowl .owlhost{width:110px;flex:none;background:#252329;border-radius:18px;padding:10px 8px 4px}
 .minowl .owlhost.lit{background:radial-gradient(circle at 50% 0,#6a524e,#29252b 70%)}
 .chatlog{display:grid;gap:6px;max-height:190px;overflow:auto;font-size:12px}
-.bubble{background:#f5eeea;padding:8px 10px;border-radius:10px;max-width:90%}
-.bubble.me{justify-self:end;background:#f6e1e5}
+.bubble{background:var(--surface2);padding:8px 10px;border-radius:10px;max-width:90%}
+.bubble.me{justify-self:end;background:var(--pinkbg)}
 @media(max-width:650px){.timer{font-size:46px}.studying{grid-template-columns:1fr}}

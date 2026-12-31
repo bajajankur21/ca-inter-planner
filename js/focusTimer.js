@@ -5,7 +5,7 @@ import { dateKey, uid } from './util.js';
 import { chime } from './sound.js';
 
 const KEY = 'ca-inter-hq-timer';
-const BASE_TITLE = 'CA INTER HQ';
+const BASE_TITLE = 'CA Atelier';
 const AWAY_GRACE_MS = 4000;
 const listeners = new Set();
 
@@ -57,7 +57,7 @@ function logSession(minutes) {
 function notify(body) {
   chime();
   if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-    new Notification('CA INTER HQ', { body, icon: 'icons/owl.svg' });
+    new Notification('CA Atelier', { body, icon: 'icons/owl.svg' });
   }
 }
 

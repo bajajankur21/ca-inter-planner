@@ -35,9 +35,9 @@ export function render(el) {
       </div>
       <div class="center mt">${ring(pct(done, tasks.length), `${done} / ${tasks.length}`, { big: true })}<small class="muted">Weekly task progress</small></div>
       <div class="stack mt">
-        ${barRow('Tasks', pct(done, tasks.length), '#f2b8c2')}
-        ${barRow('Habits', habits.pct, '#a9d3a5')}
-        ${barRow('Top 3', pct(doneCount(top3), top3.length), '#f5d27a')}
+        ${barRow('Tasks', pct(done, tasks.length), 'var(--c-rose)')}
+        ${barRow('Habits', habits.pct, 'var(--c-sage)')}
+        ${barRow('Top 3', pct(doneCount(top3), top3.length), 'var(--c-caramel)')}
       </div>
       <button class="btn mt" data-act="week-today">This week</button>
       ${PRIORITIES.map(([k, label]) => {

@@ -22,6 +22,7 @@ export function render(el) {
         ${num('Daily study goal (hours)', 'profile', 'dailyGoalHours', p.dailyGoalHours, 1, 16)}
         ${num('Saturday study goal (hours, light day)', 'profile', 'saturdayGoalHours', p.saturdayGoalHours, 0, 8)}
         ${num('Water target (glasses)', 'profile', 'waterTarget', p.waterTarget, 1, 16)}
+        <label class="lbl">Appearance<select class="field" data-change="profile" data-field="theme">${options([['dark', 'Dark (chocolate and rose)'], ['light', 'Light (cream)']], p.theme)}</select></label>
       </div>
       <label class="check"><input type="checkbox" ${p.sound ? 'checked' : ''} data-change="profile" data-field="sound"> Sounds (owl hoot and session chime)</label>
     </div></div>
@@ -89,7 +90,7 @@ onChange('backup-import', async (el) => {
     rebuildFocusRoom();
     toast(repairs ? `Backup restored. ${repairs} unsafe value${repairs === 1 ? ' was' : 's were'} repaired or removed.` : 'Backup restored');
   } catch {
-    toast('That file is not a CA Inter HQ backup.');
+    toast('That file is not a CA Atelier backup.');
   }
 });
 onAction('reset-all', () => {

@@ -68,9 +68,9 @@ export function render(el) {
   <div class="grid">
     ${overdueCard()}
     ${metric(ring(pct(done, tt.length), `${pct(done, tt.length)}%`), `${done}/${tt.length}`, "Today's tasks")}
-    ${metric(ring(habitsToday.pct, `${habitsToday.pct}%`, { color: '#a9d3a5' }), `${habitsToday.done}/${habits.length}`, 'Habits today')}
-    ${metric(ring(pct(mins, goalMins), hoursLabel(mins), { color: '#c3b3e3' }), hoursLabel(mins), goalHours > 0 ? `Focus today, goal ${goalHours}h` : 'Focus today, no study target')}
-    ${metric(ring(syl, `${syl}%`, { color: '#f5d27a' }), `${syl}%`, 'Syllabus ticked')}
+    ${metric(ring(habitsToday.pct, `${habitsToday.pct}%`, { color: 'var(--c-sage)' }), `${habitsToday.done}/${habits.length}`, 'Habits today')}
+    ${metric(ring(pct(mins, goalMins), hoursLabel(mins), { color: 'var(--c-lav)' }), hoursLabel(mins), goalHours > 0 ? `Focus today, goal ${goalHours}h` : 'Focus today, no study target')}
+    ${metric(ring(syl, `${syl}%`, { color: 'var(--c-caramel)' }), `${syl}%`, 'Syllabus ticked')}
 
     <div class="card s5"><h3>Today's top 3</h3>
       <div class="list">${top3.length ? top3.map((t) => taskRow(t)).join('') : empty('Pick the three things that would make today a win.')}</div>

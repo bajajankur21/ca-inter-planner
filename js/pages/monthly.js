@@ -52,10 +52,10 @@ export function render(el) {
       <div class="center mt">${ring(pct(done, tasks.length), `${done} / ${tasks.length}`, { big: true })}<small class="muted">Monthly task progress</small></div>
       <h4>Progress</h4>
       <div class="stack">
-        ${barRow('Monthly tasks', pct(done, tasks.length), '#f2b8c2')}
-        ${barRow('Habits', habits.pct, '#a9d3a5')}
-        ${barRow('Yearly goals', pct(yearGoals.filter(isAchieved).length, yearGoals.length), '#c3b3e3')}
-        ${barRow('Syllabus', syllabusPct(), '#f5d27a')}
+        ${barRow('Monthly tasks', pct(done, tasks.length), 'var(--c-rose)')}
+        ${barRow('Habits', habits.pct, 'var(--c-sage)')}
+        ${barRow('Yearly goals', pct(yearGoals.filter(isAchieved).length, yearGoals.length), 'var(--c-lav)')}
+        ${barRow('Syllabus', syllabusPct(), 'var(--c-caramel)')}
       </div>
       <button class="btn mt" data-act="month-today">This month</button>
       <h4>Upcoming events (30 days)</h4>

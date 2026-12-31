@@ -2,19 +2,29 @@
 import { toast, uid } from './util.js';
 import { sanitizeState } from './sanitize.js';
 
+// Never rename: every device and backup reads this key. The app's visible name (CA Atelier) is separate.
 const KEY = 'ca-inter-hq-v1';
 // Too big for the cloud document (vision images are data URLs), so these stay on the device that added them.
 const DEVICE_ONLY = ['vision'];
 
 // CA Inter (ICAI scheme applicable from May 2024). Chapters are added by the student.
+// Muted, clearly different tones that read well on the dark theme (and on the light one).
 const PAPERS = [
-  ['p1', 'P1', 'Advanced Accounting', 'Group I', '#f2b8c2'],
-  ['p2', 'P2', 'Corporate and Other Laws', 'Group I', '#f5d27a'],
-  ['p3', 'P3', 'Taxation (Income Tax + GST)', 'Group I', '#a9d3a5'],
-  ['p4', 'P4', 'Cost and Management Accounting', 'Group II', '#c3b3e3'],
-  ['p5', 'P5', 'Auditing and Ethics', 'Group II', '#f4bf9a'],
-  ['p6', 'P6', 'Financial Management and Strategic Management', 'Group II', '#9cc6e4'],
+  ['p1', 'P1', 'Advanced Accounting', 'Group I', '#c98a9b'],
+  ['p2', 'P2', 'Corporate and Other Laws', 'Group I', '#d8a86a'],
+  ['p3', 'P3', 'Taxation (Income Tax + GST)', 'Group I', '#9db89a'],
+  ['p4', 'P4', 'Cost and Management Accounting', 'Group II', '#a99ac9'],
+  ['p5', 'P5', 'Auditing and Ethics', 'Group II', '#d49a7a'],
+  ['p6', 'P6', 'Financial Management and Strategic Management', 'Group II', '#8fb0c9'],
 ];
+// The first version's pastel paper colours. A paper still on its old default moves to the new tone; a colour she
+// picked herself is kept.
+const OLD_PAPER_COLORS = { p1: '#f2b8c2', p2: '#f5d27a', p3: '#a9d3a5', p4: '#c3b3e3', p5: '#f4bf9a', p6: '#9cc6e4' };
+const newPaperColor = Object.fromEntries(PAPERS.map(([id, , , , color]) => [id, color]));
+const recolor = (p) => (p && OLD_PAPER_COLORS[p.id] && p.color === OLD_PAPER_COLORS[p.id] ? { ...p, color: newPaperColor[p.id] } : p);
+
+/** Backups from both names are accepted; new ones say ca-atelier. */
+const BACKUP_APPS = ['ca-atelier', 'ca-inter-hq'];
 
 export const BLANK_DAY = Object.freeze({
   water: 0, mood: '', wake: '', bed: '', affirmation: '', notes: '', workout: '', wins: '',
@@ -26,7 +36,7 @@ function defaults() {
     version: 1,
     profile: {
       name: '', examDate: '', attempt: '', weekStart: 1, dailyGoalHours: 6, saturdayGoalHours: 2, waterTarget: 8, sound: true,
-      remindersOn: true, quietOn: false, quietFrom: '22:30', quietTo: '07:00',
+      remindersOn: true, quietOn: false, quietFrom: '22:30', quietTo: '07:00', theme: 'dark',
     },
     timer: { focus: 25, short: 5, long: 15, longEvery: 4 },
     tasks: [],         // {id,title,date,from,to,priority,type,paper,top3,event,skill,done,doneAt,snooze:{at,of}|null}
@@ -55,7 +65,7 @@ function hydrateChecked(raw) {
     ...raw,
     profile: { ...base.profile, ...raw.profile },
     timer: { ...base.timer, ...raw.timer },
-    papers: Array.isArray(raw.papers) && raw.papers.length ? raw.papers : base.papers,
+    papers: Array.isArray(raw.papers) && raw.papers.length ? raw.papers.map(recolor) : base.papers,
   };
   return sanitizeState(merged, base, uid);
 }
@@ -149,14 +159,14 @@ export const store = {
   },
 
   exportJson(data = state) {
-    return JSON.stringify({ app: 'ca-inter-hq', exportedAt: new Date().toISOString(), data }, null, 2);
+    return JSON.stringify({ app: 'ca-atelier', exportedAt: new Date().toISOString(), data }, null, 2);
   },
 
   /** Replace everything with a backup file. Returns how many unsafe values had to be repaired (0 for a real backup). */
   importJson(text) {
     const parsed = JSON.parse(text);
-    const data = parsed?.app === 'ca-inter-hq' ? parsed.data : parsed;
-    if (!data || !Array.isArray(data.tasks) || !Array.isArray(data.papers)) throw new Error('Not a CA Inter HQ backup');
+    const data = BACKUP_APPS.includes(parsed?.app) ? parsed.data : parsed;
+    if (!data || !Array.isArray(data.tasks) || !Array.isArray(data.papers)) throw new Error('Not a CA Atelier backup');
     const { state: checked, repairs } = hydrateChecked(data);
     state = checked;
     persist();

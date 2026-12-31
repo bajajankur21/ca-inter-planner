@@ -10,7 +10,7 @@
 .legend span{display:inline-flex;align-items:center;gap:5px}
 
 /* chips: a task inside a calendar cell or time block */
-.chip{display:flex;align-items:center;gap:4px;width:100%;border:0;border-left:3px solid var(--pc);background:color-mix(in srgb,var(--pc) 16%,#fff);
+.chip{display:flex;align-items:center;gap:4px;width:100%;border:0;border-left:3px solid var(--pc);background:color-mix(in srgb,var(--pc) 22%,var(--paper));
   border-radius:6px;padding:4px 6px;margin:2px 0;font-size:11px;text-align:left;color:var(--ink);line-height:1.25}
 .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.done{opacity:.6}
@@ -21,7 +21,7 @@
 
 /* dashboard */
 .weekstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.calday{border:0;background:#faf7f3;border-radius:9px;padding:8px 2px;display:grid;justify-items:center;gap:1px;font-size:10px;color:var(--muted)}
+.calday{border:0;background:var(--surface2);border-radius:9px;padding:8px 2px;display:grid;justify-items:center;gap:1px;font-size:10px;color:var(--muted)}
 .calday b{font-size:15px;color:var(--ink)}
 .calday small{font-size:10px;min-height:13px;color:var(--pink-ink)}
 .calday.today,.today.calday{background:var(--pinkbg);outline:1px solid var(--pink)}
@@ -31,39 +31,39 @@
 .minical b{font-size:12px}
 .mcgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}
 .mch{font-size:10px;color:var(--muted);text-align:center}
-.mc{border:0;background:#faf7f3;border-radius:6px;padding:5px 0;font-size:11px;position:relative}
+.mc{border:0;background:var(--surface2);border-radius:6px;padding:5px 0;font-size:11px;position:relative}
 .mc.has:after{content:"";position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--pink-ink)}
 .mc.today{outline:1px solid var(--pink)}
-.mc.sel{background:var(--brown);color:#fff}
+.mc.sel{background:var(--brown);color:var(--on-accent)}
 .timeline{display:grid;border-top:1px solid var(--line)}
 .slot{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:start;border-bottom:1px solid var(--line);padding:5px 0;min-height:34px}
 .slot-h{font-size:10px;color:var(--muted);padding-top:4px}
-.slot.busy{background:linear-gradient(90deg,#fff,#fffaf7)}
+.slot.busy{background:linear-gradient(90deg,var(--paper),var(--surface2))}
 .glasses{display:flex;flex-wrap:wrap;gap:6px}
 .glass{border:0;background:none;padding:2px;width:30px}
 .glass svg{width:100%;height:auto;display:block}
-.g-outline{fill:none;stroke:#9cc6e4;stroke-width:1.6;stroke-linejoin:round}
-.g-water{fill:#9cc6e4;opacity:0;transition:opacity .2s}
+.g-outline{fill:none;stroke:var(--c-sky);stroke-width:1.6;stroke-linejoin:round}
+.g-water{fill:var(--c-sky);opacity:0;transition:opacity .2s}
 .glass.on .g-water{opacity:.85}
 
 /* weekly */
 .weekgrid-wrap{overflow-x:auto;margin-top:8px}
 .weekgrid{display:grid;grid-template-columns:52px repeat(7,minmax(94px,1fr));min-width:720px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .weekgrid > div{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.wg-head{display:grid;justify-items:center;padding:6px;font-size:11px;color:var(--muted);background:#fffaf6;position:sticky;top:0}
+.wg-head{display:grid;justify-items:center;padding:6px;font-size:11px;color:var(--muted);background:var(--surface2);position:sticky;top:0}
 .wg-head b{font-size:16px;color:var(--ink)}
 .wg-head.today{background:var(--pinkbg)}
 .wg-time{font-size:10px;color:var(--muted);padding:6px 4px;text-align:right}
 .wg-cell{padding:3px;min-height:34px;display:flex;flex-direction:column}
 .wg-cell .add{align-self:flex-end;margin-top:auto}
-.wg-cell.today{background:#fdf6f6}
+.wg-cell.today{background:var(--today-bg)}
 
 /* monthly */
 .monthgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .mhead{font-size:11px;color:var(--muted);text-align:center;padding:4px}
-.mcell{background:#fcfaf7;border:1px solid var(--line);border-radius:10px;padding:5px;min-height:104px;min-width:0}
+.mcell{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:5px;min-height:104px;min-width:0}
 .mcell.blank{background:none;border:0}
-.mcell.today{background:var(--yellow);border-color:#e9cf73}
+.mcell.today{background:var(--yellow);border-color:var(--c-caramel)}
 .mday{border:0;background:none;font-weight:700;font-size:12px;padding:2px 4px;border-radius:6px}
 .mday:hover{background:var(--pinkbg)}
 .more{border:0;background:none;font-size:10px;color:var(--pink-ink);padding:2px}
@@ -72,16 +72,16 @@
 .tablewrap{overflow-x:auto}
 .tbl{width:100%;border-collapse:collapse;font-size:12px}
 .tbl th{text-align:left;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
-.tbl td{padding:7px 6px;border-bottom:1px solid #f4efea;vertical-align:middle;white-space:nowrap}
+.tbl td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
 .tbl td.wide{white-space:normal;min-width:180px;width:100%}
-.tbl tr.done td.wide{text-decoration:line-through;color:#978c85}
+.tbl tr.done td.wide{text-decoration:line-through;color:var(--muted)}
 .tracker .dot{vertical-align:middle}
-.mini{border:1px solid var(--line);border-radius:8px;padding:3px 4px;background:#fff;font-size:11px}
+.mini{border:1px solid var(--line);border-radius:8px;padding:3px 4px;background:var(--paper);font-size:11px}
 .quickadd{display:grid;grid-template-columns:140px 110px 110px minmax(200px,1fr) 90px 130px 110px auto auto auto;gap:8px;align-items:center}
 .waterlog{display:flex;gap:8px;justify-content:space-between;align-items:end;height:130px}
 .wl{display:grid;justify-items:center;gap:4px;font-size:10px;color:var(--muted);height:100%;grid-template-rows:auto 1fr auto}
-.wl-bar{width:14px;background:#eef5fa;border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}
-.wl-bar i{display:block;width:100%;background:#9cc6e4;border-radius:8px}
+.wl-bar{width:14px;background:var(--track);border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}
+.wl-bar i{display:block;width:100%;background:var(--c-sky);border-radius:8px}
 
 /* papers */
 .paper{border-top:4px solid var(--tone)}
@@ -101,51 +101,51 @@
 .kpi small{font-size:11px;color:var(--muted)}
 .habitgrid{border-collapse:separate;border-spacing:0;font-size:11px;min-width:100%}
 .habitgrid th,.habitgrid td{padding:2px;text-align:center}
-.habitgrid .hname{text-align:left;white-space:nowrap;padding-right:10px;position:sticky;left:0;background:#fff;z-index:1;font-weight:500;min-width:190px}
+.habitgrid .hname{text-align:left;white-space:nowrap;padding-right:10px;position:sticky;left:0;background:var(--paper);z-index:1;font-weight:500;min-width:190px}
 .hn{display:flex;gap:6px;align-items:center}
 .hn .linklike{flex:1;text-align:left}
-.wkband{background:var(--wk);border-radius:8px 8px 0 0;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#6f5a55}
-.habitgrid .hd,.habitgrid td{background:color-mix(in srgb,var(--wk) 45%,#fff)}
-.hd{font-weight:600;color:#6f5a55;min-width:24px}
+.wkband{background:var(--wk);border-radius:8px 8px 0 0;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft)}
+.habitgrid .hd,.habitgrid td{background:color-mix(in srgb,var(--wk) 45%,var(--paper))}
+.hd{font-weight:600;color:var(--ink-soft);min-width:24px}
 .hd span{display:block;font-weight:400;font-size:9px;color:var(--muted)}
-.hcell{width:22px;height:22px;border-radius:6px;border:1.5px solid #e2d6cf;background:#fff;display:grid;place-items:center;padding:0;color:#fff;font-size:12px}
+.hcell{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line-strong);background:var(--paper);display:grid;place-items:center;padding:0;color:var(--on-accent);font-size:12px}
 .hcell.on{background:var(--pink-ink);border-color:var(--pink-ink)}
 .hcell.today{box-shadow:0 0 0 2px var(--yellow)}
 /* Weekend modes: Sunday cells of regular habits are optional (rest), Sunday habits have no weekday cells */
-.hcell.rest:not(.on){border-style:dashed;background:#ffffff80}
+.hcell.rest:not(.on){border-style:dashed;background:transparent}
 .hcell.off{border:0;background:none}
 .habitgrid .paused .hname button.linklike{opacity:.55}
 .habit-add select{flex:0 0 auto;width:auto}
-.wkpct{font-weight:700;color:#6f5a55;padding:6px 2px!important}
+.wkpct{font-weight:700;color:var(--ink-soft);padding:6px 2px!important}
 
 /* goals + vision */
 .area{border-top:4px solid var(--area)}
 .goal{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px}
-.goal.achieved{background:#f7fbf6}
+.goal.achieved{background:var(--good-bg)}
 .steps{display:grid;gap:4px;padding-left:4px}
 .yeargrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.yearcell{background:#fcfaf7;border-radius:12px;padding:10px;display:grid;gap:4px;align-content:start;min-height:90px}
+.yearcell{background:var(--surface2);border-radius:12px;padding:10px;display:grid;gap:4px;align-content:start;min-height:90px}
 .yg{font-size:12px;display:flex;gap:6px;align-items:center}
-.yg.done{color:#5d8a58}
+.yg.done{color:var(--good-ink)}
 .vision{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-.vision figure{margin:0;position:relative;background:#fcfaf7;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.vision figure{margin:0;position:relative;background:var(--surface2);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .vision img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .vision figcaption{padding:6px}
 .vision .field{border:0;background:transparent;font:600 18px var(--hand);text-align:center;color:var(--brown)}
-.vdel{position:absolute;top:6px;right:6px;background:#fffc}
+.vdel{position:absolute;top:6px;right:6px;background:var(--paper)}
 label.btn:focus-within{outline:2px solid var(--pink-ink);outline-offset:2px}
 
 /* Overdue and carry forward */
 .btn.small{padding:4px 10px;font-size:11px}
-.overdue-card{background:#fff8f3;border-color:#f3d2c2}
-h3 .count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#fde2d6;color:#8a3b1c;font:600 12px/1 var(--sans, inherit);vertical-align:middle}
-.tag.late{background:#fde2d6;color:#8a3b1c}
-.pill.overdue{background:#fde8df;color:#8a3b1c;border-color:#f3c4b0;font-weight:600}
+.overdue-card{background:var(--danger-soft);border-color:var(--danger-line)}
+h3 .count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--danger-bg);color:var(--danger-ink);font:600 12px/1 var(--sans, inherit);vertical-align:middle}
+.tag.late{background:var(--danger-bg);color:var(--danger-ink)}
+.pill.overdue{background:var(--danger-bg);color:var(--danger-ink);border-color:var(--danger-line);font-weight:600}
 
 /* Day modes: same layout, a gentle accent so Saturday and Sunday feel different at a glance */
-body[data-mode=saturday] #page-home .hero{background:linear-gradient(135deg,#fff7e6,#fdeef0)}
-body[data-mode=sunday] #page-home .hero{background:linear-gradient(135deg,#eef6ec,#f3eefa)}
-body[data-mode=sunday] #page-home .hero .eyebrow{color:#3f6b3a}
+body[data-mode=saturday] #page-home .hero{background:linear-gradient(135deg,var(--sat-a),var(--sat-b))}
+body[data-mode=sunday] #page-home .hero{background:linear-gradient(135deg,var(--sun-a),var(--sun-b))}
+body[data-mode=sunday] #page-home .hero .eyebrow{color:var(--good-ink)}
 
 /* Skill sprint */
 .skill{display:grid;gap:10px;align-content:start}
@@ -158,12 +158,12 @@ body[data-mode=sunday] #page-home .hero .eyebrow{color:#3f6b3a}
 /* Reminder cards (study assistant) and history */
 /* Bottom-right, above the toast: never covers the header buttons. */
 .assistant{position:fixed;bottom:76px;right:20px;z-index:60;display:grid;gap:10px;width:min(360px,calc(100vw - 24px))}
-.remind{background:#fff;border:1px solid var(--line);border-left:5px solid var(--pink-ink);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px #3b2a2a2e;display:grid;gap:8px;font-size:13px;animation:remindIn .25s ease-out}
+.remind{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--pink-ink);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow-lg);display:grid;gap:8px;font-size:13px;animation:remindIn .25s ease-out}
 .remind p{margin:0}
-.remind.kind-pre{border-left-color:#b7791f}
-.remind.kind-end{border-left-color:#6b5aa6}
+.remind.kind-pre{border-left-color:var(--warn)}
+.remind.kind-end{border-left-color:var(--c-lav)}
 .remind .snooze{gap:6px}
-.tag.good{background:#dff0dc;color:#2f5f2b}
+.tag.good{background:var(--good-bg);color:var(--good-ink)}
 .muted-item{opacity:.75}
 @keyframes remindIn{from{opacity:0;transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){.remind{animation:none}}
@@ -188,6 +188,6 @@ body[data-mode=sunday] #page-home .hero .eyebrow{color:#3f6b3a}
 .occ-next svg{width:13px;height:13px;vertical-align:-2px;color:var(--pink-ink)}
 .mcell.occ{background:var(--pinkbg);border-color:var(--pink)}
 .mcell.today.occ{background:var(--yellow)}
-.occ-badge{font-size:10px;font-weight:600;color:var(--pink-ink);background:#fff;border-radius:8px;padding:2px 5px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.occ-badge{font-size:10px;font-weight:600;color:var(--pink-ink);background:var(--paper);border-radius:8px;padding:2px 5px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .occ-badge.light{color:var(--brown-dark)}
 .occ-badge svg{width:10px;height:10px;vertical-align:-1px}

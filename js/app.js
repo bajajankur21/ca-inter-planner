@@ -26,6 +26,13 @@ const pages = { home, tracker, reminders, daily, weekly, monthly, study, focus, 
 
 const currentPage = () => (pages[location.hash.slice(1)] ? location.hash.slice(1) : 'home');
 
+/** Dark is the default; the light theme is a choice in Settings. The phone's status bar follows it. */
+function applyTheme() {
+  const light = store.state.profile.theme === 'light';
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#faf8f3' : '#171310');
+}
+
 function renderHeader() {
   const today = todayKey();
   const mode = dayMode(today);
@@ -55,6 +62,7 @@ function focusSignature() {
 function render() {
   const name = currentPage();
   const sig = focusSignature();
+  applyTheme();
   $$('.page').forEach((s) => s.classList.toggle('active', s.id === `page-${name}`));
   $$('[data-p]').forEach((a) => {
     const on = a.dataset.p === name;

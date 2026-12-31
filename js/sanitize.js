@@ -61,7 +61,7 @@ export function sanitizeState(raw, base, newId) {
 
   const state = {
     ...raw,
-    profile: fields(profile, { ...numbers(base.profile), examDate: date, quietFrom: time, quietTo: time }),
+    profile: fields(profile, { ...numbers(base.profile), examDate: date, quietFrom: time, quietTo: time, theme: token('dark') }),
     timer: fields(timer, numbers(base.timer)),
     tasks: each(raw.tasks, (t) => fields(t, {
       id, date, from: time, to: time, priority: token('medium'), paper: ref, skill: ref, doneAt: num(0),

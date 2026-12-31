@@ -44,12 +44,12 @@ function kpis(days, today) {
   const last7 = habitTotals(Array.from({ length: 7 }, (_, i) => addDays(today, -i)));
   const card = (r, label) => `<div class="card s2 center kpi">${r}<small>${label}</small></div>`;
   return [
-    card(ring(soFar.pct, `${soFar.pct}%`, { color: '#f2b8c2' }), 'Monthly momentum'),
-    card(ring(todayT.pct, !inMonth ? '-' : isSunday(today) ? 'Rest' : `${todayT.pct}%`, { color: '#f5d27a' }), 'Current day'),
-    card(ring(last7.pct, `${last7.pct}%`, { color: '#a9d3a5' }), 'Last 7 days'),
-    card(ring(month.pct, `${month.pct}%`, { color: '#c3b3e3' }), 'Monthly progress'),
-    card(ring(100, String(month.done), { color: '#f4bf9a' }), 'Total completed'),
-    card(ring(month.total ? 100 - month.pct : 0, String(month.total - month.done), { color: '#9cc6e4' }), 'Remaining'),
+    card(ring(soFar.pct, `${soFar.pct}%`, { color: 'var(--c-rose)' }), 'Monthly momentum'),
+    card(ring(todayT.pct, !inMonth ? '-' : isSunday(today) ? 'Rest' : `${todayT.pct}%`, { color: 'var(--c-caramel)' }), 'Current day'),
+    card(ring(last7.pct, `${last7.pct}%`, { color: 'var(--c-sage)' }), 'Last 7 days'),
+    card(ring(month.pct, `${month.pct}%`, { color: 'var(--c-lav)' }), 'Monthly progress'),
+    card(ring(100, String(month.done), { color: 'var(--c-peach)' }), 'Total completed'),
+    card(ring(month.total ? 100 - month.pct : 0, String(month.total - month.done), { color: 'var(--c-sky)' }), 'Remaining'),
   ].join('');
 }
 
@@ -89,7 +89,7 @@ export function render(el) {
   <div class="grid">${kpis(days, today)}</div>
   <div class="grid mt">
     <div class="card s9"><h3>Daily progress</h3>${lineChart(daily, days.map((d) => String(Number(d.slice(8)))))}</div>
-    <div class="card s3"><h3>Top habits</h3><div class="stack">${top.slice(0, 6).map(({ h, n }) => barRow(h.name, pct(n, workDays.length), '#f2b8c2', String(n))).join('')}</div></div>
+    <div class="card s3"><h3>Top habits</h3><div class="stack">${top.slice(0, 6).map(({ h, n }) => barRow(h.name, pct(n, workDays.length), 'var(--c-rose)', String(n))).join('')}</div></div>
     <div class="card s12">${habitGrid(days, today)}</div>
   </div>` : empty('Add your first habit above: study hours, revision, water, sleep by 11, no phone after 10...')}
   <div class="grid mt">

@@ -7,8 +7,8 @@ import { goalPct, isAchieved } from '../stats.js';
 export const title = 'Dream it, then break it down.';
 
 export const AREAS = [
-  ['studies', 'CA Inter & studies', '#f2b8c2'], ['career', 'Career', '#c3b3e3'], ['health', 'Health & wellness', '#a9d3a5'],
-  ['growth', 'Personal growth', '#f5d27a'], ['money', 'Finances', '#9cc6e4'], ['family', 'Family & relationships', '#f4bf9a'],
+  ['studies', 'CA Inter & studies', 'var(--c-rose)'], ['career', 'Career', 'var(--c-lav)'], ['health', 'Health & wellness', 'var(--c-sage)'],
+  ['growth', 'Personal growth', 'var(--c-caramel)'], ['money', 'Finances', 'var(--c-sky)'], ['family', 'Family & relationships', 'var(--c-peach)'],
 ];
 const MAX_VISION = 24;
 const IMG_MAX_PX = 640;

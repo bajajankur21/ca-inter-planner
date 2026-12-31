@@ -46,9 +46,9 @@ function weekStats(today) {
 
 function weekReview(wk) {
   return `<div class="stack">
-    ${barRow('Tasks done', pct(wk.done, wk.tasks), '#f2b8c2', `${wk.done}/${wk.tasks}`)}
-    ${barRow('Weekday habits', wk.habits.pct, '#a9d3a5', `${wk.habits.pct}%`)}
-    ${barRow('Focus vs goal', wk.focusPct, '#c3b3e3', hoursLabel(wk.minutes))}
+    ${barRow('Tasks done', pct(wk.done, wk.tasks), 'var(--c-rose)', `${wk.done}/${wk.tasks}`)}
+    ${barRow('Weekday habits', wk.habits.pct, 'var(--c-sage)', `${wk.habits.pct}%`)}
+    ${barRow('Focus vs goal', wk.focusPct, 'var(--c-lav)', hoursLabel(wk.minutes))}
   </div><p class="muted">${wk.done ? `${plural(wk.done, 'task')} finished in the last 7 days. Be proud of that.` : 'A fresh week starts tomorrow.'}</p>`;
 }
 
@@ -78,10 +78,10 @@ export function renderSunday(el) {
   el.innerHTML = `${heroHtml()}
   <div class="grid sunday">
     ${overdueCard()}
-    ${kpiCard(ring(100, 'Rest', { color: '#a9d3a5' }), '0h', 'Study target today')}
-    ${kpiCard(ring(pct(ticked, active.length), `${pct(ticked, active.length)}%`, { color: '#f5d27a' }), `${ticked}/${active.length}`, 'Sunday habits')}
+    ${kpiCard(ring(100, 'Rest', { color: 'var(--c-sage)' }), '0h', 'Study target today')}
+    ${kpiCard(ring(pct(ticked, active.length), `${pct(ticked, active.length)}%`, { color: 'var(--c-caramel)' }), `${ticked}/${active.length}`, 'Sunday habits')}
     ${kpiCard(ring(pct(wk.done, wk.tasks), `${pct(wk.done, wk.tasks)}%`), `${wk.done}/${wk.tasks}`, 'Tasks done this week')}
-    ${kpiCard(ring(wk.focusPct, hoursLabel(wk.minutes), { color: '#c3b3e3' }), hoursLabel(wk.minutes), 'Focus this week')}
+    ${kpiCard(ring(wk.focusPct, hoursLabel(wk.minutes), { color: 'var(--c-lav)' }), hoursLabel(wk.minutes), 'Focus this week')}
 
     <div class="card s5"><h3>Only if it matters</h3>
       <p class="muted">Important revision, urgent backlog or something that truly cannot wait. Everything else can move to Monday.</p>

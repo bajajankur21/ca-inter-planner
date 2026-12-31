@@ -38,7 +38,7 @@ export function render(el) {
     <div class="card s6"><h3>Habit consistency this month</h3>${weekHabits().length ? `<div class="stack">${weekHabits().map((h) => {
       const workDays = monthSoFar.filter((d) => !isSunday(d)); // Sunday is a rest day
       const n = workDays.filter((d) => h.days.includes(d)).length;
-      return barRow(h.name, pct(n, workDays.length), '#a9d3a5', `${n}/${workDays.length}`);
+      return barRow(h.name, pct(n, workDays.length), 'var(--c-sage)', `${n}/${workDays.length}`);
     }).join('')}</div><p class="muted">Overall ${habitTotals(monthSoFar).pct}% this month.</p>` : empty('Add habits to see consistency.')}</div>
     <div class="card s6"><h3>Tasks done per day (%)</h3>${taskPcts.some((v) => v != null) ? lineChart(taskPcts, last14.map((d) => fmt(d, { day: 'numeric' }))) : empty('Plan tasks to see your completion trend.')}
       <p class="muted">Syllabus ticked: ${syllabusPct()}%. Distractions the owl caught: ${caught}.</p></div>
