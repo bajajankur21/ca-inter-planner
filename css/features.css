@@ -47,3 +47,8 @@ h3 .count.soft{background:var(--pinkbg);color:var(--pink-ink)}
 .checklist li.done{color:var(--muted);text-decoration:line-through}
 .checklist .box{width:16px;height:16px;border:2px solid var(--line-strong);border-radius:5px;flex:none}
 .checklist .i{width:16px;height:16px;color:var(--good)}
+
+/* B.Com */
+.btn.status-revising{background:var(--yellow);color:var(--ink)}
+.btn.status-done{background:var(--good-bg);color:var(--good-ink);border-color:var(--good)}
+.bcom-card{border-left:3px solid var(--c-caramel)}

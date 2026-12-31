@@ -7,7 +7,7 @@ const SHELL = [
   './js/app.js', './js/frameGuard.js', './js/util.js', './js/store.js', './js/router.js', './js/stats.js', './js/tasks.js', './js/charts.js',
   './js/owl.js', './js/sound.js', './js/focusTimer.js', './js/sync.js', './js/syncCore.js', './js/firebaseConfig.js',
   './js/schedule.js', './js/assistant.js', './js/dayMode.js', './js/dayType.js', './js/sanitize.js', './js/occasions.js',
-  './js/library.js', './js/trash.js', './js/pages/library.js', './js/revision.js', './js/revisionCard.js', './js/chapterDetails.js', './js/today.js', './js/todayCards.js',
+  './js/library.js', './js/trash.js', './js/pages/library.js', './js/pages/bcom.js', './js/revision.js', './js/revisionCard.js', './js/chapterDetails.js', './js/today.js', './js/todayCards.js',
   './js/pages/dashboard.js', './js/pages/tracker.js', './js/pages/daily.js', './js/pages/weekly.js', './js/pages/monthly.js',
   './js/pages/study.js', './js/pages/focus.js', './js/pages/habits.js', './js/pages/goals.js', './js/pages/analytics.js',
   './js/pages/settings.js', './js/pages/skills.js', './js/pages/reminders.js', './js/pages/sunday.js',

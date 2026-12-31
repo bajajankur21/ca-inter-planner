@@ -22,9 +22,10 @@ import * as goals from './pages/goals.js';
 import * as analytics from './pages/analytics.js';
 import * as settings from './pages/settings.js';
 import * as library from './pages/library.js';
+import * as bcom from './pages/bcom.js';
 import { purgeExpired } from './trash.js';
 
-const pages = { home, tracker, reminders, daily, weekly, monthly, library, study, focus, habits, skills, goals, analytics, settings };
+const pages = { home, tracker, reminders, daily, weekly, monthly, library, study, bcom, focus, habits, skills, goals, analytics, settings };
 
 const currentPage = () => (pages[location.hash.slice(1)] ? location.hash.slice(1) : 'home');
 
