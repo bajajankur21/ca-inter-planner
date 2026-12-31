@@ -31,7 +31,8 @@ export function overdueCard() {
   if (!list.length) return '';
   const more = list.length - OVERDUE_SHOWN;
   return `<div class="card s12 overdue-card"><div class="spread"><h3>Overdue &amp; pending <span class="count">${list.length}</span></h3>
-      <button class="btn" data-act="show-overdue">${more > 0 ? `See all ${list.length}` : 'Open in tracker'}</button></div>
+      <div class="row"><button class="btn" data-act="carry-overdue">Move all to next study day</button>
+      <button class="btn" data-act="show-overdue">${more > 0 ? `See all ${list.length}` : 'Open in tracker'}</button></div></div>
     <p class="muted">Still waiting for you. Tick it when it is done, or move it to a new time.</p>
     <div class="list">${list.slice(0, OVERDUE_SHOWN).map((t) => taskRow(t, { showDate: true, reschedule: true })).join('')}</div>
   </div>`;

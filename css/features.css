@@ -34,3 +34,16 @@ h3 .count.soft{background:var(--pinkbg);color:var(--pink-ink)}
 .rev-row .grow{min-width:180px}
 .tbl.lectures td{padding:3px 4px}
 .tbl.lectures .field{padding:6px 8px}
+
+/* Dashboard: next task, restart mode, setup checklist */
+.next-card .next-title{font:500 22px var(--serif);margin:4px 0 12px}
+.day-pill{font-size:11px}
+.day-pill.day-exam,.day-pill.day-bcom-window{background:var(--yellow);color:var(--ink)}
+.day-pill.day-sunday,.day-pill.day-occasion-off{background:var(--sage);color:var(--good-ink)}
+.restart-card{border:1px dashed var(--pink)}
+.restart-steps{margin:8px 0;padding-left:20px;line-height:1.7}
+.checklist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.checklist li{display:flex;align-items:center;gap:10px}
+.checklist li.done{color:var(--muted);text-decoration:line-through}
+.checklist .box{width:16px;height:16px;border:2px solid var(--line-strong);border-radius:5px;flex:none}
+.checklist .i{width:16px;height:16px;color:var(--good)}

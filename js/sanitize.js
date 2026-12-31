@@ -95,7 +95,7 @@ export function sanitizeState(raw, base, newId) {
     }),
     timer: fields(timer, numbers(base.timer)),
     tasks: each(raw.tasks, clean.task),
-    days: keyed(raw.days, DATE, (d) => fields(d, { water: num(0), wake: time, bed: time })),
+    days: keyed(raw.days, DATE, (d) => fields(d, { water: num(0), wake: time, bed: time, restart: (r) => (isObject(r) ? fields(r, { top: ref, small: ref }) : fix(null)) })),
     habits: each(raw.habits, clean.habit),
     habitNotes: keyed(raw.habitNotes, MONTH),
     goals: each(raw.goals, (g) => fields(g, { id, month, area: token('studies'), steps: (list) => each(list, (st) => fields(st, { id })) })),

@@ -24,7 +24,7 @@ export const LIMITS = {
 // never changes how many minutes that session logs.
 const fresh = (mode, keep = {}) => ({
   mode, running: false, endsAt: 0, total: lengthOf(mode), remaining: lengthOf(mode), startedAt: 0, distractions: 0, hiddenAt: 0,
-  cycle: keep.cycle ?? 0, paper: keep.paper ?? '', label: keep.label ?? '',
+  cycle: keep.cycle ?? 0, paper: keep.paper ?? '', label: keep.label ?? '', task: keep.task ?? '',
 });
 
 function load() {
@@ -51,6 +51,7 @@ function logSession(minutes) {
   store.update((s) => s.sessions.push({
     id: uid(), date: dateKey(new Date(run.startedAt || Date.now())), minutes,
     paper: run.paper, label: run.label.trim(), distractions: run.distractions, ts: Date.now(),
+    ...(run.task && { task: run.task }),
   }));
 }
 
@@ -68,6 +69,15 @@ export function start() {
   if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
   save();
   emit('start');
+}
+
+/** Start a focus session of an exact length (the 25 minute restart session). Does nothing while a timer is already going. */
+export function startWith(minutes) {
+  if (run.running || run.startedAt) return false;
+  if (run.mode !== 'focus') run = fresh('focus', run);
+  run.total = run.remaining = Math.round(minutes * 60);
+  start();
+  return true;
 }
 
 export function pause() {
