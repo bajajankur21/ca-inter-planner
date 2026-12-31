@@ -1,0 +1,21 @@
+/* Styles for the newer features (task library, trash/undo, revisions, B.Com, doubts, Share with Muse...).
+   Same rule as the rest: colours only through the theme variables in base.css. */
+.small{font-size:12px}
+.block{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pickchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-strong);background:var(--surface2);color:var(--ink);
+  border-radius:20px;padding:7px 12px;font-size:12px;min-height:36px;max-width:100%}
+.pickchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pickchip small{color:var(--muted)}
+.pickchip .i{width:13px;height:13px;color:var(--c-caramel)}
+.pickchip:hover{border-color:var(--pink)}
+.pickchip.on{background:var(--pinkbg);border-color:var(--pink);color:var(--pink-ink);font-weight:600}
+.icon-btn.on{color:var(--c-caramel)}
+.lib-picker{border:1px dashed var(--line-strong);border-radius:12px;padding:10px;margin-bottom:12px;display:grid;gap:8px}
+.lib-item{flex-wrap:wrap}
+.lib-item .grow{min-width:160px}
+
+/* The toast is click-through, except when it carries an Undo button. */
+.toast.show:has(button){pointer-events:auto}
+.toast{display:flex;align-items:center;gap:10px}
+.toast .btn{background:transparent;color:inherit;border-color:currentColor}

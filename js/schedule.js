@@ -53,7 +53,14 @@ export function dueReminders(tasks, now, firedKeys) {
   return { fire, skip };
 }
 
-const minutesOf = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+export const minutesOf = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+const LAST_MINUTE = 23 * 60 + 59;
+const pad = (n) => String(n).padStart(2, '0');
+/** '09:30' + 90 -> '11:00'. Stops at 23:59: a task never spills into the next day. */
+export function timeAfter(hhmm, minutes) {
+  const m = Math.min(LAST_MINUTE, minutesOf(hhmm) + minutes);
+  return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+}
 
 /** Quiet hours may cross midnight (22:30 to 07:00). */
 export function isQuiet(now, { quietOn, quietFrom, quietTo }) {

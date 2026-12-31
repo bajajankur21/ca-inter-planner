@@ -1,8 +1,9 @@
 // Settings, profile, sync and backup.
 import { store } from '../store.js';
-import { esc, options, toast, onAction, onChange, icon, downloadBackup } from '../util.js';
+import { esc, options, toast, undoToast, onAction, onChange, icon, downloadBackup, fmt, dateKey } from '../util.js';
 import { LIMITS, setLengths } from '../focusTimer.js';
 import { invalidate as rebuildFocusRoom } from './focus.js';
+import { KEEP_DAYS, kindName, entryLabel, restoreFromTrash, deleteForever } from '../trash.js';
 
 export const title = 'Make it yours.';
 
@@ -51,7 +52,20 @@ export function render(el) {
         <button class="btn" data-act="reset-all">Start fresh</button>
       </div>
     </div>
+    ${trashCard()}
   </div>`;
+}
+
+const TRASH_SHOWN = 30;
+function trashCard() {
+  const list = [...store.state.trash].sort((a, b) => b.deletedAt - a.deletedAt);
+  const row = (e) => `<div class="item"><span class="tag">${esc(kindName(e.kind))}</span>
+    <span class="grow">${esc(entryLabel(e))}</span><small class="muted">${esc(fmt(dateKey(new Date(e.deletedAt)), { day: 'numeric', month: 'short' }))}</small>
+    <button class="btn small" data-act="trash-restore" data-id="${esc(e.id)}">Restore</button>
+    <button class="icon-btn" data-act="trash-forever" data-id="${esc(e.id)}" aria-label="Delete forever: ${esc(entryLabel(e))}">${icon('x')}</button></div>`;
+  return `<div class="card s12"><h3>Trash <span class="count">${list.length}</span></h3>
+    <p class="muted">Deleted tasks, chapters, library tasks, doubts, mistakes and habits wait here for ${KEEP_DAYS} days, then go for good.</p>
+    <div class="list">${list.length ? list.slice(0, TRASH_SHOWN).map(row).join('') : '<p class="muted small">Nothing in the trash.</p>'}</div></div>`;
 }
 
 const paperExamRow = (paper) => `<div class="form2 exam-row"><span class="lbl"><b>${esc(paper.short)}</b> ${esc(paper.name)}</span>
@@ -108,9 +122,14 @@ onChange('backup-import', async (el) => {
   if (!file) return;
   if (!confirm('Restoring replaces everything currently in the planner, including on your other devices if you are signed in. Continue?')) return;
   try {
+    const before = store.snapshot();
     const repairs = store.importJson(await file.text());
     rebuildFocusRoom();
-    toast(repairs ? `Backup restored. ${repairs} unsafe value${repairs === 1 ? ' was' : 's were'} repaired or removed.` : 'Backup restored');
+    undoToast(repairs ? `Backup restored. ${repairs} unsafe value${repairs === 1 ? ' was' : 's were'} repaired or removed.` : 'Backup restored.', () => {
+      store.restore(before);
+      rebuildFocusRoom();
+      toast('Undone. Your planner is back as it was before the restore.');
+    });
   } catch {
     toast('That file is not a CA Atelier backup.');
   }
@@ -120,6 +139,10 @@ onAction('reset-all', () => {
   store.reset();
   rebuildFocusRoom();
   toast('Fresh start');
+});
+onAction('trash-restore', (el) => restoreFromTrash(el.dataset.id));
+onAction('trash-forever', (el) => {
+  if (confirm('Delete this forever? It cannot be brought back.')) deleteForever(el.dataset.id);
 });
 onChange('paper-exam', (el) => {
   const { id, key: field } = el.dataset;

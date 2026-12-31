@@ -110,12 +110,30 @@ export function field({ label, name, type = 'text', value = '', choices = [], re
 
 // ---------- toast ----------
 let toastTimer;
+let toastUndo = null;
 export function toast(msg) {
   const el = $('#toast');
   el.textContent = msg;
   el.classList.add('show');
+  toastUndo = null;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+const UNDO_MS = 8000;
+/** A toast with an Undo button (deletes, bulk changes, imports). Stays a little longer so there is time to tap it. */
+export function undoToast(msg, onUndo) {
+  const el = $('#toast');
+  el.innerHTML = `<span>${esc(msg)}</span> <button type="button" class="btn small" data-act="toast-undo">Undo</button>`;
+  el.classList.add('show');
+  toastUndo = onUndo;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.remove('show'); toastUndo = null; }, UNDO_MS);
+}
+function runUndo() {
+  const fn = toastUndo;
+  toastUndo = null;
+  $('#toast').classList.remove('show');
+  fn?.();
 }
 
 /** Save a JSON backup file, e.g. ca-atelier-backup-2026-11-24.json. */
@@ -176,4 +194,5 @@ export function wireActions() {
     if (submitHandler && submitHandler(data, e.target) !== false) closeModal();
   });
   onAction('modal-close', closeModal);
+  onAction('toast-undo', runUndo);
 }

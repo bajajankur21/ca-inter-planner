@@ -58,6 +58,35 @@ export function sanitizeState(raw, base, newId) {
 
   const profile = isObject(raw.profile) ? raw.profile : fix(base.profile);
   const timer = isObject(raw.timer) ? raw.timer : fix(base.timer);
+  /** {stage: 'YYYY-MM-DD'} maps on a chapter (when a step was ticked, when a revision was moved to). */
+  const stageDates = (obj) => (isObject(obj)
+    ? Object.fromEntries(Object.entries(obj).filter(([k, v]) => (TOKEN.test(k) && (v === '' || (typeof v === 'string' && DATE.test(v)))) || fix(false)))
+    : fix({}));
+
+  // One cleaner per kind of thing, shared by its list and by the trash (a restored item must be as safe as a live one).
+  const clean = {
+    task: (t) => fields(t, {
+      id, date, from: time, to: time, priority: token('medium'), paper: ref, skill: ref, doneAt: num(0), duration: num(0), libId: ref, chapter: ref,
+      snooze: (s) => (s === null || s === undefined ? s : isObject(s) ? fields(s, { at: num(0), of: token('start') }) : fix(null)),
+    }),
+    library: (x) => fields(x, { id, paper: ref, priority: token('medium'), duration: num(0), uses: num(0), lastUsed: num(0) }),
+    chapter: (c) => fields(c, {
+      id, markDates: stageDates, revDue: stageDates, qAttempted: num(0), qCorrect: num(0), confidence: token('average'), weight: token('medium'),
+      lectures: (l) => each(l, (x) => fields(x, { id, no: num(0), duration: num(0), watched: num(0), doneOn: date })),
+    }),
+    habit: (h) => fields(h, { id, days: dates, schedule: token('week') }),
+    doubt: (d) => fields(d, { id, paper: ref, chapter: ref, lecture: ref, date }),
+    mistake: (m) => fields(m, { id, paper: ref, chapter: ref, source: token('qbank'), date }),
+    bcom: (b) => fields(b, {
+      id, examDate: date, examTime: time,
+      topics: (l) => each(l, (t) => fields(t, { id, status: token('todo') })),
+      questions: (l) => each(l, (q) => fields(q, { id })),
+    }),
+  };
+  const trashEntry = (e) => {
+    const kept = fields(e, { id, kind: token('task'), from: ref, deletedAt: num(0) });
+    return clean[kept.kind] && isObject(kept.item) ? { ...kept, item: clean[kept.kind](kept.item) } : fix(null);
+  };
 
   const state = {
     ...raw,
@@ -65,32 +94,32 @@ export function sanitizeState(raw, base, newId) {
       ...numbers(base.profile), examDate: date, quietFrom: time, quietTo: time, theme: token('dark'), bcomMode: token('light'), revisionDay: token('saturday'),
     }),
     timer: fields(timer, numbers(base.timer)),
-    tasks: each(raw.tasks, (t) => fields(t, {
-      id, date, from: time, to: time, priority: token('medium'), paper: ref, skill: ref, doneAt: num(0),
-      snooze: (s) => (s === null || s === undefined ? s : isObject(s) ? fields(s, { at: num(0), of: token('start') }) : fix(null)),
-    })),
+    tasks: each(raw.tasks, clean.task),
     days: keyed(raw.days, DATE, (d) => fields(d, { water: num(0), wake: time, bed: time })),
-    habits: each(raw.habits, (h) => fields(h, { id, days: dates, schedule: token('week') })),
+    habits: each(raw.habits, clean.habit),
     habitNotes: keyed(raw.habitNotes, MONTH),
     goals: each(raw.goals, (g) => fields(g, { id, month, area: token('studies'), steps: (list) => each(list, (st) => fields(st, { id })) })),
     // A vision image is a picture she uploaded, always stored as a data: URL. Anything else (a web address that
     // could track her, or script) cannot come from the app, so that image is dropped.
     vision: each(raw.vision, (v) => fields(v, { id })).filter((v) => (typeof v.src === 'string' && IMAGE.test(v.src)) || fix(false)),
-    papers: each(raw.papers, (p) => fields(p, { id, color: color(p), examDate: date, examTime: time, chapters: (list) => each(list, (c) => fields(c, { id })) })),
-    sessions: each(raw.sessions, (s) => fields(s, { id, date, paper: ref, minutes: num(0), ts: num(0) })),
+    papers: each(raw.papers, (p) => fields(p, { id, color: color(p), examDate: date, examTime: time, chapters: (list) => each(list, clean.chapter) })),
+    sessions: each(raw.sessions, (s) => fields(s, { id, date, paper: ref, task: ref, chapter: ref, lecture: ref, minutes: num(0), ts: num(0) })),
     skills: each(raw.skills, (k) => fields(k, { id, start: date, length: num(30), days: dates })),
     reminderLog: each(raw.reminderLog, (r) => fields(r, {
       key: (v) => (typeof v === 'string' && KEY.test(v) ? v : fix(newId())), taskId: ref, kind: token('start'), at: num(0),
     })),
     occasions: each(raw.occasions, (o) => fields(o, { id, date, study: token('off') })),
     // Missing = data from before B.Com existed: left out (the store's defaults fill it), not a repair.
-    ...(raw.bcom !== undefined && { bcom: isObject(raw.bcom) ? fields(raw.bcom, {
-      subjects: (list) => each(list, (b) => fields(b, {
-        id, examDate: date, examTime: time,
-        topics: (l) => each(l, (t) => fields(t, { id, status: token('todo') })),
-        questions: (l) => each(l, (q) => fields(q, { id })),
-      })),
-    }) : fix({ subjects: [] }) }),
+    ...(raw.bcom !== undefined && { bcom: isObject(raw.bcom) ? fields(raw.bcom, { subjects: (list) => each(list, clean.bcom) }) : fix({ subjects: [] }) }),
+    // Newer collections: missing = older data, left to the store's defaults (not a repair).
+    ...(raw.library !== undefined && { library: each(raw.library, clean.library) }),
+    ...(raw.doubts !== undefined && { doubts: each(raw.doubts, clean.doubt) }),
+    ...(raw.mistakes !== undefined && { mistakes: each(raw.mistakes, clean.mistake) }),
+    ...(raw.trash !== undefined && { trash: each(raw.trash, trashEntry).filter((e) => e !== null) }),
+    ...(raw.muse !== undefined && { muse: isObject(raw.muse) ? fields(raw.muse, {
+      noteDate: date,
+      share: (v) => (v == null ? v : isObject(v) ? fields(v, { preset: token('today'), from: date, to: date }) : fix(null)),
+    }) : fix({ note: '', noteDate: '', share: null }) }),
   };
   return { state, repairs };
 }

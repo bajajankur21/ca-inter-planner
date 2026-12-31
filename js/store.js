@@ -54,6 +54,11 @@ function defaults() {
     reminderLog: [],   // newest last: {key,taskId,kind,title,message,at,status:'shown'|'quiet'|'skipped',response}
     occasions: [],     // special days: {id,date:'YYYY-MM-DD',name,study:'off'|'light'|'normal'}
     bcom: { subjects: [] }, // {id,name,examDate,examTime,topics:[{id,name,status}],questions:[{id,text,done}]}
+    library: [],       // reusable tasks: {id,title,type,paper,priority,duration,notes,fav,archived,uses,lastUsed} (js/library.js)
+    trash: [],         // deleted things, kept 30 days: {id,kind,from,item,deletedAt} (js/trash.js)
+    doubts: [],        // {id,text,paper,chapter,lecture,date,resolved,answer}
+    mistakes: [],      // {id,text,fix,paper,chapter,source,date,revised}
+    muse: { note: '', noteDate: '', share: null }, // Share with Muse: pasted note + last share choices (js/muse.js)
   };
 }
 
@@ -70,6 +75,7 @@ function hydrateChecked(raw) {
     profile: { ...base.profile, ...raw.profile },
     timer: { ...base.timer, ...raw.timer },
     bcom: { ...base.bcom, ...raw.bcom },
+    muse: { ...base.muse, ...raw.muse },
     papers: Array.isArray(raw.papers) && raw.papers.length ? raw.papers.map(recolor) : base.papers,
   };
   return sanitizeState(merged, base, uid);
@@ -132,6 +138,7 @@ export const store = {
   /** Has anything been entered yet (here, or in a cloud copy)? Decides whether a first sign-in must ask before replacing data. */
   hasData(s = state) {
     return Boolean(s.tasks.length || s.sessions.length || s.habits.length || s.goals.length || s.skills.length || Object.keys(s.days).length
+      || s.library?.length || s.doubts?.length || s.mistakes?.length
       || s.profile.name || s.profile.examDate || s.papers.some((p) => p.chapters.length));
   },
 
@@ -140,6 +147,20 @@ export const store = {
     const copy = { ...state };
     DEVICE_ONLY.forEach((k) => delete copy[k]);
     return copy;
+  },
+
+  /** A copy of everything that syncs, taken before a bulk change or import so it can be undone in one tap. */
+  snapshot() {
+    return structuredClone(this.cloudData());
+  },
+
+  /** Put a snapshot back (undo). Device-only parts stay as they are now. A local edit, so it syncs. */
+  restore(snap) {
+    const keep = Object.fromEntries(DEVICE_ONLY.map((k) => [k, state[k]]));
+    state = hydrate({ ...snap, ...keep });
+    persist();
+    edited();
+    notify();
   },
 
   /** Take the cloud copy, keeping device-only parts. Not a local edit, so it is not pushed back. */

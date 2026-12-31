@@ -5,6 +5,7 @@ import { esc, ring, barRow, empty, pct, todayKey, addDays, addMonths, monthDays,
 import { lineChart } from '../charts.js';
 import { habitTotals, streak, weekHabits, sundayHabits, isSundayHabit, sundaysDone, habitRestDay } from '../stats.js';
 import { isSunday } from '../dayMode.js';
+import { moveToTrash } from '../trash.js';
 
 export const title = 'Small steps, strong streaks.';
 const MAX_HABITS = { week: 12, sunday: 6 };
@@ -131,10 +132,7 @@ onAction('habit-rename', (el) => {
   const name = prompt('Rename habit', h.name)?.trim();
   if (name) store.update((s) => { findHabit(s, h.id).name = name; });
 });
-onAction('habit-del', (el) => {
-  if (!confirm('Delete this habit and all its check-ins?')) return;
-  store.update((s) => { s.habits = s.habits.filter((h) => h.id !== el.dataset.id); });
-});
+onAction('habit-del', (el) => moveToTrash('habit', el.dataset.id));
 onChange('habit-note', (el) => store.update((s) => {
   s.habitNotes[view.habitMonth] = { ...s.habitNotes[view.habitMonth], [el.dataset.field]: el.value };
 }, { silent: true }));

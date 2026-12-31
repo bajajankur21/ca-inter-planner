@@ -1,7 +1,9 @@
 // Task domain + the task UI every page shares (row, chip, add/edit form, actions).
 import { store } from './store.js';
-import { esc, fmt, fmtTime, plusHour, icon, field, openModal, closeModal, onAction, onChange, toast, todayKey, uid } from './util.js';
-import { endOf, isOverdue } from './schedule.js';
+import { esc, fmt, fmtTime, plusHour, icon, field, openModal, closeModal, onAction, onChange, toast, undoToast, todayKey, uid } from './util.js';
+import { endOf, isOverdue, minutesOf, timeAfter } from './schedule.js';
+import { pickerHtml, fillForm, markUsed, addLibraryItem } from './library.js';
+import { moveToTrash } from './trash.js';
 
 export const PRIORITIES = [['highest', 'Highest'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']];
 const RANK = Object.fromEntries(PRIORITIES.map(([k], i) => [k, i]));
@@ -47,6 +49,8 @@ export function taskRow(t, { showDate = false, reschedule = false } = {}) {
     <button class="grow linklike" data-act="task-edit" data-id="${esc(t.id)}">${esc(t.title)}</button>
     ${flags(t)}
     ${t.paper ? `<span class="tag">${esc(paperShort(t.paper))}</span>` : ''}
+    ${t.notes ? `<span class="flag" title="${esc(t.notes)}">${icon('edit', 'Has notes')}</span>` : ''}
+    ${t.remind === false && t.from ? `<span class="flag" title="Reminders off">${icon('moon', 'Reminders off')}</span>` : ''}
     ${showDate ? `<span class="tag">${fmt(t.date, { day: 'numeric', month: 'short' })}</span>` : ''}
     ${reschedule ? `<button class="btn small" data-act="task-reschedule" data-id="${esc(t.id)}">Reschedule</button>` : ''}
     <button class="icon-btn" data-act="task-del" data-id="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">${icon('x')}</button>
@@ -61,26 +65,33 @@ export const addTaskBtn = (date, from = '', label = 'Add task') =>
 
 export function openTaskForm(prefill = {}) {
   const existing = prefill.id ? store.state.tasks.find((t) => t.id === prefill.id) : null;
-  const t = { date: todayKey(), from: '', to: '', title: '', priority: 'medium', type: 'Study', paper: '', top3: false, event: false, skill: '', ...existing, ...prefill };
+  const t = { date: todayKey(), from: '', to: '', title: '', priority: 'medium', type: 'Study', paper: '', top3: false, event: false, skill: '',
+    duration: '', notes: '', remind: true, libId: '', ...existing, ...prefill };
   const papers = [['', 'No paper'], ...store.state.papers.map((p) => [p.id, `${p.short} - ${p.name}`])];
   const body = `
-    ${field({ label: 'Task', name: 'title', value: t.title, required: true, placeholder: 'e.g. AS 2 Inventories: illustrations 1-10' })}
+    ${existing ? '' : pickerHtml()}
+    ${field({ label: 'Task', name: 'title', value: t.title, required: true, placeholder: 'e.g. PW lecture 4: AS 2 Inventories' })}
     <div class="form2">
       ${field({ label: 'Date', name: 'date', type: 'date', value: t.date, required: true })}
       ${field({ label: 'Priority', name: 'priority', type: 'select', value: t.priority, choices: PRIORITIES })}
       ${field({ label: 'From', name: 'from', type: 'time', value: t.from })}
       ${field({ label: 'To', name: 'to', type: 'time', value: t.to })}
+      ${field({ label: 'Duration (minutes)', name: 'duration', type: 'number', value: t.duration || '', attrs: 'min="0" max="720"', placeholder: 'e.g. 90' })}
       ${field({ label: 'Category', name: 'type', type: 'select', value: t.type, choices: typeChoices(t.type) })}
-      ${field({ label: 'Paper', name: 'paper', type: 'select', value: t.paper, choices: papers })}
+      ${field({ label: 'Paper / subject', name: 'paper', type: 'select', value: t.paper, choices: papers })}
     </div>
+    ${field({ label: 'Notes', name: 'notes', type: 'textarea', value: t.notes, placeholder: 'Optional: questions to do, page numbers...', attrs: 'rows="2"' })}
     <div class="row">
       ${field({ label: 'Top 3 priority of the day', name: 'top3', type: 'checkbox', value: t.top3 })}
       ${field({ label: 'Show as event on calendar', name: 'event', type: 'checkbox', value: t.event })}
+      ${field({ label: 'Remind me (timed tasks)', name: 'remind', type: 'checkbox', value: t.remind !== false })}
+      ${existing ? '' : field({ label: 'Save to my task library', name: 'saveLib', type: 'checkbox', value: false })}
     </div>
-    <input type="hidden" name="skill" value="${esc(t.skill)}">`;
+    <p class="muted small">With a start time and a duration, the end time fills itself in.</p>
+    <input type="hidden" name="skill" value="${esc(t.skill)}"><input type="hidden" name="libId" value="${esc(t.libId)}">`;
   const extra = existing ? `<button type="button" class="btn left" data-act="task-del" data-id="${esc(existing.id)}">Delete</button>` : '';
   openModal(existing ? 'Edit task' : 'New task', body, (data) => {
-    const clean = normaliseTask(data);
+    const clean = normaliseTask({ ...data, remind: Boolean(data.remind) });
     if (!clean.title) return false;
     if (clean.from && clean.to && clean.to < clean.from) {
       toast('End time is before the start time.');
@@ -88,12 +99,15 @@ export function openTaskForm(prefill = {}) {
     }
     if (existing) updateTask(existing.id, clean);
     else addTask(clean);
+    if (clean.libId) markUsed(clean.libId);
+    if (data.saveLib && !existing) addLibraryItem(clean);
     const top3Count = store.state.tasks.filter((x) => x.date === clean.date && x.top3).length;
-    toast(top3Count > 3 ? `Saved. That day has ${top3Count} "top 3" tasks, maybe trim it?` : existing ? 'Task updated' : 'Added. It now shows on every page.');
+    toast(top3Count > 3 ? `Saved. That day has ${top3Count} "top 3" tasks, maybe trim it?` : existing ? 'Task updated' : data.saveLib ? 'Added, and saved to your task library.' : 'Added. It now shows on every page.');
   }, { extra });
 }
 
-export const deleteTask = (id) => store.update((s) => { s.tasks = s.tasks.filter((x) => x.id !== id); });
+/** Deleting goes through the trash: Undo right away, or restore it from Settings for 30 days. */
+export const deleteTask = (id) => moveToTrash('task', id);
 
 /** Edit a task. A new date or time drops any snooze from the old schedule (its reminders re-arm from the new one). */
 export function updateTask(id, patch) {
@@ -132,12 +146,17 @@ export function openReschedule(id) {
   }, { submitLabel: 'Reschedule' });
 }
 
-/** The one place that knows what a task looks like. */
+/** The one place that knows what a task looks like. Start + duration fills the end; start + end sets the duration. */
 export function normaliseTask(f) {
+  const from = f.from || '';
+  let duration = Math.max(0, Math.round(Number(f.duration) || 0));
+  const to = f.to || (from && duration ? timeAfter(from, duration) : '');
+  if (from && to && to >= from) duration = minutesOf(to) - minutesOf(from);
   return {
-    title: String(f.title || '').trim(), date: f.date || todayKey(), from: f.from || '', to: f.to || '',
+    title: String(f.title || '').trim(), date: f.date || todayKey(), from, to,
     priority: RANK[f.priority] === undefined ? 'medium' : f.priority, type: f.type || 'Study', paper: f.paper || '',
     top3: Boolean(f.top3), event: Boolean(f.event), skill: f.skill || '',
+    duration, notes: String(f.notes || ''), remind: f.remind !== false, libId: f.libId || '', chapter: f.chapter || '',
   };
 }
 
@@ -147,19 +166,22 @@ export function addTask(fields) {
   return task;
 }
 
-onChange('task-toggle', (el) => setDone(el.dataset.id, el.checked));
+onChange('task-toggle', (el) => {
+  setDone(el.dataset.id, el.checked);
+  if (el.checked) undoToast('Done. Nice one.', () => setDone(el.dataset.id, false));
+});
 onChange('task-flag', (el) => {
   if (el.dataset.flag === 'done') return setDone(el.dataset.id, el.checked);
   return updateTask(el.dataset.id, { [el.dataset.flag]: el.type === 'checkbox' ? el.checked : el.value });
 });
 onAction('task-reschedule', (el) => openReschedule(el.dataset.id));
+onAction('lib-pick', (el) => fillForm(el.closest('form'), el.dataset.id));
 onAction('task-edit', (el) => openTaskForm({ id: el.dataset.id }));
 onAction('task-new', (el) => {
   const { date, from } = el.dataset;
   openTaskForm({ ...(date && { date }), ...(from && { from, to: plusHour(from) }) });
 });
 onAction('task-del', (el) => {
-  if (!confirm('Delete this task?')) return;
   if (!document.getElementById('modalbg').hidden) closeModal();
   deleteTask(el.dataset.id);
 });

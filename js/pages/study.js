@@ -2,6 +2,7 @@
 import { store } from '../store.js';
 import { esc, ring, bar, empty, field, openModal, onAction, onChange, uid, toast, icon } from '../util.js';
 import { STAGES, paperPct, stagePct, syllabusPct, minutesForPaper, hoursLabel, daysToExam } from '../stats.js';
+import { moveToTrash } from '../trash.js';
 
 export const title = 'Every chapter, every revision.';
 
@@ -68,10 +69,7 @@ onAction('chapter-bulk', (el) => {
   openModal(`Chapters for ${paper.short}`, field({ label: 'One chapter per line', name: 'list', type: 'textarea', placeholder: 'Chapter 1\nChapter 2\n...', attrs: 'rows="10"' }),
     (data) => addChapters(paper.id, data.list.split('\n')), { submitLabel: 'Add chapters' });
 });
-onAction('chapter-del', (el) => {
-  if (!confirm('Remove this chapter and its ticks?')) return;
-  store.update((s) => { const p = findPaper(s, el.dataset.id); p.chapters = p.chapters.filter((c) => c.id !== el.dataset.k); });
-});
+onAction('chapter-del', (el) => moveToTrash('chapter', el.dataset.k, el.dataset.id));
 onChange('chapter-mark', (el) => store.update((s) => {
   const [chapterId, stage] = el.dataset.k.split(':');
   const chapter = findPaper(s, el.dataset.id).chapters.find((c) => c.id === chapterId);
