@@ -37,6 +37,9 @@ function defaults() {
     profile: {
       name: '', examDate: '', attempt: '', weekStart: 1, dailyGoalHours: 6, saturdayGoalHours: 2, waterTarget: 8, sound: true,
       remindersOn: true, quietOn: false, quietFrom: '22:30', quietTo: '07:00', theme: 'dark',
+      // Day types (js/dayType.js): Sunday rest on/off; CA study 'light' or 'pause' for bcomLeadDays days before a B.Com exam.
+      sundayRest: true, bcomMode: 'light', bcomLeadDays: 2,
+      revisionDay: 'saturday', // weekly revision (R3) lands on the next 'saturday' or 'monday'
     },
     timer: { focus: 25, short: 5, long: 15, longEvery: 4 },
     tasks: [],         // {id,title,date,from,to,priority,type,paper,top3,event,skill,done,doneAt,snooze:{at,of}|null}
@@ -49,7 +52,8 @@ function defaults() {
     sessions: [],      // {id,date,minutes,paper,label,distractions,ts}
     skills: [],        // {id,name,goal,length,start,days:['YYYY-MM-DD']}  days = manual "practised" ticks
     reminderLog: [],   // newest last: {key,taskId,kind,title,message,at,status:'shown'|'quiet'|'skipped',response}
-    occasions: [],     // special days: {id,date:'YYYY-MM-DD',name,study:'off'|'light'} (no-study or light-study day)
+    occasions: [],     // special days: {id,date:'YYYY-MM-DD',name,study:'off'|'light'|'normal'}
+    bcom: { subjects: [] }, // {id,name,examDate,examTime,topics:[{id,name,status}],questions:[{id,text,done}]}
   };
 }
 
@@ -65,6 +69,7 @@ function hydrateChecked(raw) {
     ...raw,
     profile: { ...base.profile, ...raw.profile },
     timer: { ...base.timer, ...raw.timer },
+    bcom: { ...base.bcom, ...raw.bcom },
     papers: Array.isArray(raw.papers) && raw.papers.length ? raw.papers.map(recolor) : base.papers,
   };
   return sanitizeState(merged, base, uid);

@@ -2,8 +2,7 @@
 import { store } from '../store.js';
 import { esc, barRow, empty, pct, todayKey, addDays, monthDays, fmt } from '../util.js';
 import { barChart, lineChart } from '../charts.js';
-import { minutesOn, minutesForPaper, hoursLabel, syllabusPct, habitTotals, weekHabits } from '../stats.js';
-import { isSunday } from '../dayMode.js';
+import { minutesOn, minutesForPaper, hoursLabel, syllabusPct, habitTotals, weekHabits, habitRestDay } from '../stats.js';
 import { tasksOn, doneCount } from '../tasks.js';
 
 export const title = 'Look how far the little steps go.';
@@ -36,7 +35,7 @@ export function render(el) {
     <div class="card s4"><h3>Focus by paper</h3><div class="stack">${s.papers.map((p) => barRow(p.short, pct(minutesForPaper(p.id), paperMax), p.color, hoursLabel(minutesForPaper(p.id)))).join('')}</div>
       <p class="muted">Pick a paper in the focus room to fill this in.</p></div>
     <div class="card s6"><h3>Habit consistency this month</h3>${weekHabits().length ? `<div class="stack">${weekHabits().map((h) => {
-      const workDays = monthSoFar.filter((d) => !isSunday(d)); // Sunday is a rest day
+      const workDays = monthSoFar.filter((d) => !habitRestDay(d)); // Sunday, occasion and exam days rest
       const n = workDays.filter((d) => h.days.includes(d)).length;
       return barRow(h.name, pct(n, workDays.length), 'var(--c-sage)', `${n}/${workDays.length}`);
     }).join('')}</div><p class="muted">Overall ${habitTotals(monthSoFar).pct}% this month.</p>` : empty('Add habits to see consistency.')}</div>

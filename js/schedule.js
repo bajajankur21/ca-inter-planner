@@ -22,7 +22,7 @@ export const isOverdue = (task, now) => !task.done && now >= endOf(task);
  * pre: 5 minutes before the start, start: at the start, end: check-in at the end time.
  */
 export function remindersFor(task) {
-  if (task.done) return [];
+  if (task.done || task.remind === false) return []; // remind: false = she switched reminders off for this task
   const list = [];
   if (task.from) {
     const start = at(task.date, task.from);

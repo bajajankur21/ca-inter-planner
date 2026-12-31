@@ -5,7 +5,13 @@ import { endOf, isOverdue } from './schedule.js';
 
 export const PRIORITIES = [['highest', 'Highest'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']];
 const RANK = Object.fromEntries(PRIORITIES.map(([k], i) => [k, i]));
-export const TYPES = ['Study', 'Revision', 'Practice / MTP', 'Mock test', 'Class / lecture', 'Skill', 'Personal', 'Event'];
+/** Task categories. Older tasks may carry a retired one ('Practice / MTP' ...): it stays valid and selectable on that task. */
+export const TYPES = ['Study', 'Lecture', 'Revision', 'Question bank', 'Test', 'B.Com', 'Health', 'Personal', 'Family', 'Skill', 'Content', 'Event'];
+const LEGACY_STUDY = ['Practice / MTP', 'Mock test', 'Class / lecture'];
+const CA_STUDY = new Set(['Study', 'Lecture', 'Revision', 'Question bank', 'Test', ...LEGACY_STUDY]);
+/** CA study work: these go quiet on rest, no-study and exam days. B.Com, health, family... keep their reminders. */
+export const isStudyTask = (t) => !t.type || CA_STUDY.has(t.type);
+export const typeChoices = (current) => [...TYPES, ...(current && !TYPES.includes(current) ? [current] : [])].map((x) => [x, x]);
 
 export const byTime = (a, b) => (a.from || '~').localeCompare(b.from || '~') || RANK[a.priority] - RANK[b.priority];
 export const byPriority = (a, b) => RANK[a.priority] - RANK[b.priority] || byTime(a, b);
@@ -64,7 +70,7 @@ export function openTaskForm(prefill = {}) {
       ${field({ label: 'Priority', name: 'priority', type: 'select', value: t.priority, choices: PRIORITIES })}
       ${field({ label: 'From', name: 'from', type: 'time', value: t.from })}
       ${field({ label: 'To', name: 'to', type: 'time', value: t.to })}
-      ${field({ label: 'Type', name: 'type', type: 'select', value: t.type, choices: TYPES.map((x) => [x, x]) })}
+      ${field({ label: 'Category', name: 'type', type: 'select', value: t.type, choices: typeChoices(t.type) })}
       ${field({ label: 'Paper', name: 'paper', type: 'select', value: t.paper, choices: papers })}
     </div>
     <div class="row">

@@ -184,6 +184,9 @@ body[data-mode=sunday] #page-home .hero .eyebrow{color:var(--good-ink)}
 /* Occasions (js/occasions.js): festive hero, coming-week note, calendar badges */
 .hero.occasion{background:linear-gradient(120deg,var(--pinkbg),var(--lav))}
 .hero.occasion:after{background:var(--yellow)}
+.hero.exam{background:linear-gradient(120deg,var(--lav),var(--pinkbg))}
+.hero.exam:after{background:var(--c-sage)}
+.exam-row{align-items:center}
 .occ-next{list-style:none;margin:12px 0 0;padding:10px 14px;background:var(--pinkbg);border-radius:12px;display:grid;gap:4px;font-size:13px;color:var(--ink)}
 .occ-next svg{width:13px;height:13px;vertical-align:-2px;color:var(--pink-ink)}
 .mcell.occ{background:var(--pinkbg);border-color:var(--pink)}

@@ -61,7 +61,9 @@ export function sanitizeState(raw, base, newId) {
 
   const state = {
     ...raw,
-    profile: fields(profile, { ...numbers(base.profile), examDate: date, quietFrom: time, quietTo: time, theme: token('dark') }),
+    profile: fields(profile, {
+      ...numbers(base.profile), examDate: date, quietFrom: time, quietTo: time, theme: token('dark'), bcomMode: token('light'), revisionDay: token('saturday'),
+    }),
     timer: fields(timer, numbers(base.timer)),
     tasks: each(raw.tasks, (t) => fields(t, {
       id, date, from: time, to: time, priority: token('medium'), paper: ref, skill: ref, doneAt: num(0),
@@ -74,13 +76,21 @@ export function sanitizeState(raw, base, newId) {
     // A vision image is a picture she uploaded, always stored as a data: URL. Anything else (a web address that
     // could track her, or script) cannot come from the app, so that image is dropped.
     vision: each(raw.vision, (v) => fields(v, { id })).filter((v) => (typeof v.src === 'string' && IMAGE.test(v.src)) || fix(false)),
-    papers: each(raw.papers, (p) => fields(p, { id, color: color(p), chapters: (list) => each(list, (c) => fields(c, { id })) })),
+    papers: each(raw.papers, (p) => fields(p, { id, color: color(p), examDate: date, examTime: time, chapters: (list) => each(list, (c) => fields(c, { id })) })),
     sessions: each(raw.sessions, (s) => fields(s, { id, date, paper: ref, minutes: num(0), ts: num(0) })),
     skills: each(raw.skills, (k) => fields(k, { id, start: date, length: num(30), days: dates })),
     reminderLog: each(raw.reminderLog, (r) => fields(r, {
       key: (v) => (typeof v === 'string' && KEY.test(v) ? v : fix(newId())), taskId: ref, kind: token('start'), at: num(0),
     })),
     occasions: each(raw.occasions, (o) => fields(o, { id, date, study: token('off') })),
+    // Missing = data from before B.Com existed: left out (the store's defaults fill it), not a repair.
+    ...(raw.bcom !== undefined && { bcom: isObject(raw.bcom) ? fields(raw.bcom, {
+      subjects: (list) => each(list, (b) => fields(b, {
+        id, examDate: date, examTime: time,
+        topics: (l) => each(l, (t) => fields(t, { id, status: token('todo') })),
+        questions: (l) => each(l, (q) => fields(q, { id })),
+      })),
+    }) : fix({ subjects: [] }) }),
   };
   return { state, repairs };
 }

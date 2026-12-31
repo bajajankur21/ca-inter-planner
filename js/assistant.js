@@ -2,7 +2,8 @@
 // 5 minutes before, at the start, and a check-in at the end. Rules for *when* live in schedule.js.
 import { store } from './store.js';
 import { dueReminders, isQuiet, MINUTE } from './schedule.js';
-import { setDone, updateTask, openReschedule } from './tasks.js';
+import { setDone, updateTask, openReschedule, isStudyTask } from './tasks.js';
+import { isStudyDay } from './stats.js';
 import { $, esc, fmtTime, icon, onAction, toast } from './util.js';
 import { remind as remindSound } from './sound.js';
 
@@ -64,7 +65,9 @@ function entry(r, status, now) {
 export function checkReminders(now = Date.now()) {
   const { profile, tasks, reminderLog } = store.state;
   if (!profile.remindersOn) return;
-  const { fire, skip } = dueReminders(tasks, now, new Set(reminderLog.map((l) => l.key)));
+  // No study nagging on Sunday rest, no-study occasions, exam days or a paused B.Com window. Other tasks still remind.
+  const wanted = tasks.filter((t) => !(isStudyTask(t) && !isStudyDay(t.date)));
+  const { fire, skip } = dueReminders(wanted, now, new Set(reminderLog.map((l) => l.key)));
   if (!fire.length && !skip.length) return;
   const quiet = isQuiet(now, profile);
   const shown = fire.map((r) => entry(r, quiet ? 'quiet' : 'shown', now));

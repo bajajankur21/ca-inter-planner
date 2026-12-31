@@ -1,8 +1,8 @@
 // Derived numbers used by several pages. Pure reads of the store; no rendering here.
 import { store } from './store.js';
 import { todayKey, dateKey, daysBetween, addDays, pct } from './util.js';
-import { dayMode, isSunday, SATURDAY, SUNDAY } from './dayMode.js';
-import { occasionGoal } from './occasions.js';
+import { isSunday } from './dayMode.js';
+import { dayInfo, nextStudyDay, isHabitRestDay } from './dayType.js';
 
 /**
  * The steps of every chapter, in order. `key` is what is saved in chapter.marks and must never change: 'read' and 'mtp'
@@ -40,37 +40,44 @@ export function daysToExam() {
   return examDate ? daysBetween(todayKey(), examDate) : null;
 }
 
-/** Study goal for a day: the usual goal Mon-Fri, the light goal on Saturday, nothing on Sunday, lowered by an occasion. */
-export function goalHoursFor(key) {
-  const { dailyGoalHours, saturdayGoalHours } = store.state.profile;
-  const usual = { [SATURDAY]: saturdayGoalHours, [SUNDAY]: 0 }[dayMode(key)] ?? dailyGoalHours;
-  return occasionGoal(key, usual, saturdayGoalHours);
-}
+// ---------- day types (rules live in dayType.js; these feed them the current data) ----------
+const dayCtx = () => {
+  const { profile, occasions, papers, bcom } = store.state;
+  return { profile, occasions, papers, bcom };
+};
+/** Exam, occasion, Sunday rest, B.Com window, Saturday light or normal, with the goal and whether study is off. */
+export const dayInfoFor = (key) => dayInfo(key, dayCtx());
+export const isStudyDay = (key) => !dayInfoFor(key).studyOff;
+/** The next day with study on it (today if it is one). `after: true` starts tomorrow. */
+export const studyDayFrom = (key, opts) => nextStudyDay(key, dayCtx(), opts);
+export const habitRestDay = (key) => isHabitRestDay(key, dayCtx());
+/** Study-hour goal for a day (0 = no target). */
+export const goalHoursFor = (key) => dayInfoFor(key).goal;
 
 // ---------- habits ----------
 // Two sets: regular habits (schedule 'week', the default, also what every older habit is) run Monday to Saturday;
-// Sunday habits (schedule 'sunday') only exist on Sundays. Sunday is a rest day for regular habits, and a skipped or
-// paused Sunday habit is never a missed day, so neither can lower a percentage or break a streak.
+// Sunday habits (schedule 'sunday') only exist on Sundays. Sunday, occasion and exam days are rest days for regular
+// habits, and a skipped or paused Sunday habit is never a missed day, so neither can lower a percentage or break a streak.
 export const isSundayHabit = (h) => h.schedule === 'sunday';
 export const weekHabits = () => store.state.habits.filter((h) => !isSundayHabit(h));
 export const sundayHabits = () => store.state.habits.filter(isSundayHabit);
 export const sundaysDone = (h) => h.days.filter(isSunday).length;
 
-/** Done check-ins and possible check-ins of regular habits for the given day keys (Sundays never count). */
+/** Done check-ins and possible check-ins of regular habits for the given day keys (rest days never count). */
 export function habitTotals(keys) {
   const habits = weekHabits();
-  const counted = keys.filter((k) => !isSunday(k));
+  const counted = keys.filter((k) => !habitRestDay(k));
   const done = sum(habits, (h) => counted.filter((k) => h.days.includes(k)).length);
   return { done, total: habits.length * counted.length, pct: pct(done, habits.length * counted.length) };
 }
 
-/** Days in a row up to today (or yesterday, if today is not done yet). An unticked Sunday is skipped, not a break. */
+/** Days in a row up to today (or yesterday, if today is not done yet). An unticked rest day is skipped, not a break. */
 export function streak(days) {
   const set = new Set(days);
   const d = new Date();
   if (!set.has(dateKey(d))) d.setDate(d.getDate() - 1);
   let n = 0;
-  for (let key = dateKey(d); set.has(key) || isSunday(key); key = dateKey(d)) {
+  for (let key = dateKey(d); set.has(key) || habitRestDay(key); key = dateKey(d)) {
     if (set.has(key)) n++;
     d.setDate(d.getDate() - 1);
   }

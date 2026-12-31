@@ -29,6 +29,7 @@ export function render(el) {
     <div class="card s6"><h3>Focus timer</h3><div class="form2">
       ${Object.entries(LIMITS).map(([key, l]) => num(l.label, 'timer', key, t[key], l.min, l.max)).join('')}
     </div><p class="muted">You can also change these in the Focus room. Many CA students like 50 minutes focus and a 10 minute break.</p></div>
+    ${studyDaysCard(p)}
     <div class="card s12"><h3>Sync across devices</h3>
       <p class="muted">Sign in with Google on each device (laptop, phone) and the planner stays the same everywhere.
       Only your Google account can see your data. Vision board photos stay on the device where you added them.</p>
@@ -50,6 +51,27 @@ export function render(el) {
         <button class="btn" data-act="reset-all">Start fresh</button>
       </div>
     </div>
+  </div>`;
+}
+
+const paperExamRow = (paper) => `<div class="form2 exam-row"><span class="lbl"><b>${esc(paper.short)}</b> ${esc(paper.name)}</span>
+  <div class="row"><input class="field" type="date" value="${esc(paper.examDate || '')}" aria-label="${esc(paper.short)} exam date" data-change="paper-exam" data-id="${esc(paper.id)}" data-key="examDate">
+  <input class="field" type="time" value="${esc(paper.examTime || '')}" aria-label="${esc(paper.short)} exam time" data-change="paper-exam" data-id="${esc(paper.id)}" data-key="examTime"></div></div>`;
+
+/** Day types (js/dayType.js): which days are rest, light or exam days. Priority: exam, occasion, Sunday, B.Com, Saturday. */
+function studyDaysCard(p) {
+  return `<div class="card s12"><h3>Study days &amp; exams</h3>
+    <p class="muted">Exam days and no-study occasions have no study target and no study reminders. An occasion marked
+    "normal study day" turns a Sunday into a study day.</p>
+    <div class="form2">
+      <label class="check"><input type="checkbox" ${p.sundayRest !== false ? 'checked' : ''} data-change="profile" data-field="sundayRest"> Sunday is a rest day</label>
+      <label class="lbl">Weekly revision (R3) on<select class="field" data-change="profile" data-field="revisionDay">${options([['saturday', 'Saturday'], ['monday', 'Monday']], p.revisionDay)}</select></label>
+      <label class="lbl">Before a B.Com exam, CA study is<select class="field" data-change="profile" data-field="bcomMode">${options([['light', 'Light'], ['pause', 'Paused']], p.bcomMode)}</select></label>
+      ${num('...for this many days before it (0 = off)', 'profile', 'bcomLeadDays', p.bcomLeadDays ?? 2, 0, 7)}
+    </div>
+    <h4 class="mt">CA paper exam dates</h4>
+    <p class="muted">Optional. Each paper's exam day becomes an exam day in the planner. B.Com exam dates live on the B.Com page.</p>
+    <div class="stack">${store.state.papers.map(paperExamRow).join('')}</div>
   </div>`;
 }
 
@@ -98,4 +120,10 @@ onAction('reset-all', () => {
   store.reset();
   rebuildFocusRoom();
   toast('Fresh start');
+});
+onChange('paper-exam', (el) => {
+  const { id, key: field } = el.dataset;
+  if (field !== 'examDate' && field !== 'examTime') return;
+  store.update((s) => { const paper = s.papers.find((x) => x.id === id); if (paper) paper[field] = el.value; });
+  toast(field === 'examDate' && el.value ? 'Exam day saved. It will show as an exam day with no study target.' : 'Saved');
 });

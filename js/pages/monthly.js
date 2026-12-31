@@ -4,13 +4,13 @@ import { view, rerender } from '../router.js';
 import { esc, ring, barRow, empty, pct, todayKey, addDays, addMonths, monthDays, monthGrid, weekdayLabels, fmt, icon, onAction } from '../util.js';
 import { tasksIn, tasksOn, doneCount, taskRow, taskChip, addTaskBtn } from '../tasks.js';
 import { habitTotals, syllabusPct, isAchieved } from '../stats.js';
-import { occasionOn, occasionsIn, occasionRow, studyLabel, LIGHT } from '../occasions.js';
+import { occasionOn, occasionsIn, occasionRow, studyLabel, OFF } from '../occasions.js';
 
 export const title = 'A full overview of every month.';
 const MAX_CHIPS = 3;
 const FAR_FUTURE = '9999-12-31';
 
-const occasionBadge = (o) => `<div class="occ-badge${o.study === LIGHT ? ' light' : ''}" title="${esc(`${o.name}: ${studyLabel(o)}`)}">${icon('star')} ${esc(o.name)}</div>`;
+const occasionBadge = (o) => `<div class="occ-badge${o.study && o.study !== OFF ? ' light' : ''}" title="${esc(`${o.name}: ${studyLabel(o)}`)}">${icon('star')} ${esc(o.name)}</div>`;
 
 function calendar(ym) {
   const today = todayKey();

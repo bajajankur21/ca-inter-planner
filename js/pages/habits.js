@@ -3,7 +3,7 @@ import { store } from '../store.js';
 import { view, rerender } from '../router.js';
 import { esc, ring, barRow, empty, pct, todayKey, addDays, addMonths, monthDays, fmt, icon, uid, toast, onAction, onChange, plural } from '../util.js';
 import { lineChart } from '../charts.js';
-import { habitTotals, streak, weekHabits, sundayHabits, isSundayHabit, sundaysDone } from '../stats.js';
+import { habitTotals, streak, weekHabits, sundayHabits, isSundayHabit, sundaysDone, habitRestDay } from '../stats.js';
 import { isSunday } from '../dayMode.js';
 
 export const title = 'Small steps, strong streaks.';
@@ -18,8 +18,8 @@ function habitCell(h, d, today) {
   const sundayOnly = isSundayHabit(h);
   if (sundayOnly && !isSunday(d)) return '<span class="hcell off" aria-hidden="true"></span>';
   const on = h.days.includes(d);
-  const rest = !sundayOnly && isSunday(d);
-  const labelHtml = `${esc(h.name)} on ${fmt(d, { day: 'numeric', month: 'short' })}${rest ? ', Sunday, optional' : ''}`;
+  const rest = !sundayOnly && habitRestDay(d); // Sunday, occasion or exam day: a tick is a bonus
+  const labelHtml = `${esc(h.name)} on ${fmt(d, { day: 'numeric', month: 'short' })}${rest ? ', rest day, optional' : ''}`;
   return `<button class="hcell${on ? ' on' : ''}${d === today ? ' today' : ''}${rest ? ' rest' : ''}" data-act="habit-mark" data-id="${esc(h.id)}" data-date="${esc(d)}" ${d > today ? 'disabled' : ''} aria-pressed="${esc(on)}" aria-label="${labelHtml}">${on ? icon('check') : ''}</button>`;
 }
 
@@ -45,7 +45,7 @@ function kpis(days, today) {
   const card = (r, label) => `<div class="card s2 center kpi">${r}<small>${label}</small></div>`;
   return [
     card(ring(soFar.pct, `${soFar.pct}%`, { color: 'var(--c-rose)' }), 'Monthly momentum'),
-    card(ring(todayT.pct, !inMonth ? '-' : isSunday(today) ? 'Rest' : `${todayT.pct}%`, { color: 'var(--c-caramel)' }), 'Current day'),
+    card(ring(todayT.pct, !inMonth ? '-' : habitRestDay(today) ? 'Rest' : `${todayT.pct}%`, { color: 'var(--c-caramel)' }), 'Current day'),
     card(ring(last7.pct, `${last7.pct}%`, { color: 'var(--c-sage)' }), 'Last 7 days'),
     card(ring(month.pct, `${month.pct}%`, { color: 'var(--c-lav)' }), 'Monthly progress'),
     card(ring(100, String(month.done), { color: 'var(--c-peach)' }), 'Total completed'),
@@ -70,8 +70,8 @@ export function render(el) {
   const days = monthDays(ym);
   const today = todayKey();
   const notes = s.habitNotes[ym] || {};
-  const daily = days.map((d) => (d > today || isSunday(d) ? null : habitTotals([d]).pct)); // Sunday is a rest day: a gap, not a dip
-  const workDays = days.filter((d) => !isSunday(d));
+  const daily = days.map((d) => (d > today || habitRestDay(d) ? null : habitTotals([d]).pct)); // a rest day is a gap, not a dip
+  const workDays = days.filter((d) => !habitRestDay(d));
   const top = weekHabits().map((h) => ({ h, n: workDays.filter((d) => h.days.includes(d)).length })).sort((a, b) => b.n - a.n);
 
   el.innerHTML = `

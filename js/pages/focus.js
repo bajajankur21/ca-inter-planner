@@ -4,9 +4,8 @@ import { createOwl } from '../owl.js';
 import * as timer from '../focusTimer.js';
 import { hoot } from '../sound.js';
 import { $, esc, ring, empty, options, onAction, onChange, pct, todayKey, toast, field, openModal, plural } from '../util.js';
-import { minutesOn, sessionsOn, hoursLabel, goalHoursFor } from '../stats.js';
-import { dayMode, SATURDAY, SUNDAY } from '../dayMode.js';
-import { occasionOn } from '../occasions.js';
+import { minutesOn, sessionsOn, hoursLabel, goalHoursFor, dayInfoFor } from '../stats.js';
+import { DAY } from '../dayType.js';
 import { paperShort } from '../tasks.js';
 
 export const title = 'Focus together, one session at a time.';
@@ -143,11 +142,13 @@ function paint() {
   $('#roomFoot').textContent = st.distractions ? `The owl caught ${plural(st.distractions, 'tab switch', 'tab switches')} this session` : '';
 }
 
-/** The goal line under today's focus ring: an occasion first, then Saturday / Sunday, else the usual goal. */
-function dayLabel(today, goalHours) {
-  const occasion = occasionOn(today);
-  if (occasion) return `${esc(occasion.name)}: ${goalHours > 0 ? `light day, goal ${goalHours}h` : 'no study target'}`;
-  return { [SATURDAY]: `Light day, goal ${goalHours}h`, [SUNDAY]: 'Rest day, no study target' }[dayMode(today)] ?? `Goal ${goalHours}h a day`;
+/** The goal line under today's focus ring, from the day type (exam, occasion, rest, B.Com window, light, normal). */
+function dayLabel(today) {
+  const info = dayInfoFor(today);
+  const goal = info.goal > 0 ? `goal ${info.goal}h` : 'no study target';
+  if (info.type === DAY.NORMAL) return `Goal ${info.goal}h a day`;
+  if (info.occasion) return `${esc(info.occasion.name)}: ${info.type === DAY.OCC_LIGHT ? 'light day, ' : ''}${goal}`;
+  return `${esc(info.label)}, ${goal}`;
 }
 
 function paintSide() {
@@ -158,7 +159,7 @@ function paintSide() {
   const list = sessionsOn(today);
   const caught = list.reduce((a, s) => a + (s.distractions || 0), 0);
   $('#focusToday').innerHTML = `<div class="metric">${ring(pct(mins, goal), hoursLabel(mins), { big: true })}
-    <div><strong>${plural(list.length, 'session')}</strong><small>${dayLabel(today, goalHours)}</small><small>${plural(caught, 'distraction')} caught</small></div></div>`;
+    <div><strong>${plural(list.length, 'session')}</strong><small>${dayLabel(today)}</small><small>${plural(caught, 'distraction')} caught</small></div></div>`;
   $('#sessionList').innerHTML = list.length
     ? list.slice().reverse().map((s) => `<div class="item"><span class="grow">${esc(s.label || 'Focus session')}</span>${s.paper ? `<span class="tag">${esc(paperShort(s.paper))}</span>` : ''}<span class="time">${s.minutes}m</span></div>`).join('')
     : empty('No sessions yet today. The owl is waiting.');

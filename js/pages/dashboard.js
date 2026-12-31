@@ -3,23 +3,47 @@ import { store } from '../store.js';
 import { go } from '../router.js';
 import { createOwl } from '../owl.js';
 import * as timer from '../focusTimer.js';
-import { $, esc, ring, barRow, empty, pct, todayKey, weekDays, fmt, onAction, onChange, toast, icon, kpiCard } from '../util.js';
+import { $, esc, ring, barRow, empty, pct, todayKey, weekDays, fmt, fmtTime, onAction, onChange, toast, icon, kpiCard } from '../util.js';
 import { tasksOn, doneCount, taskRow, addTask, overdueCard } from '../tasks.js';
-import { minutesOn, hoursLabel, syllabusPct, paperPct, daysToExam, habitTotals, streak, weekHabits, goalHoursFor } from '../stats.js';
-import { dayMode, ofTheDay, MODES, SATURDAY, SUNDAY } from '../dayMode.js';
-import { occasionOn, occasionHero, upcomingNote } from '../occasions.js';
+import { minutesOn, hoursLabel, syllabusPct, paperPct, daysToExam, habitTotals, streak, weekHabits, dayInfoFor } from '../stats.js';
+import { dayMode, ofTheDay, MODES, SATURDAY } from '../dayMode.js';
+import { DAY } from '../dayType.js';
+import { occasionHero, upcomingNote } from '../occasions.js';
 import { renderSunday } from './sunday.js';
 
-// Weekday, Saturday (light study), Sunday (rest) and occasions each get their own title; app.js calls this on every render.
-export const title = () => (occasionOn(todayKey()) ? 'A special day. Enjoy it.' : MODES[dayMode(todayKey())].title);
+const TITLES = { [DAY.EXAM]: 'Exam day. You prepared for this.', [DAY.BCOM]: 'B.Com first, CA can wait a little.' };
+// Each day type gets its own title; app.js calls this on every render.
+export function title() {
+  const info = dayInfoFor(todayKey());
+  if (info.occasion) return 'A special day. Enjoy it.';
+  return TITLES[info.type] ?? MODES[dayMode(todayKey())].title;
+}
+
+/** The calm Sunday dashboard: a rest Sunday, or a no-study occasion that falls on a Sunday. */
+const isRestSunday = (info, today) => info.type === DAY.SUNDAY || (info.type === DAY.OFF && dayMode(today) === 'sunday');
 
 const metric = kpiCard;
+
+function examHero(info, name) {
+  const list = info.exams.map((x) => `<li><b>${esc(x.name)}</b>${x.time ? ` at ${fmtTime(x.time)}` : ''}</li>`).join('');
+  return `<div class="hero exam">
+    <div class="eyebrow">Exam day${name ? `, ${esc(name)}` : ''}</div>
+    <h3>Breathe. You prepared for this.</h3>
+    <ul class="occ-next">${list}</ul>
+    <div class="muted mt">No study target today. Eat well, carry your admit card, and trust your revision.</div>
+    <div class="slogan">All the very best!</div>
+  </div>`;
+}
+
+const bcomNote = (info) => `<div class="occ-next">${icon('book')} <b>B.Com ${esc(info.bcomExam.name)}</b> on ${fmt(info.bcomExam.examDate, { weekday: 'long', day: 'numeric', month: 'short' })}.
+  CA study is ${info.goal ? `light today (goal ${info.goal}h)` : 'paused today'}. Focus on B.Com.</div>`;
 
 function heroHtml() {
   const { name } = store.state.profile;
   const today = todayKey();
-  const occasion = occasionOn(today);
-  if (occasion) return occasionHero(occasion, name, upcomingNote(today));
+  const info = dayInfoFor(today);
+  if (info.type === DAY.EXAM) return examHero(info, name);
+  if (info.occasion) return occasionHero(info.occasion, name, upcomingNote(today));
   const days = daysToExam();
   const sat = dayMode(today) === SATURDAY ? MODES[SATURDAY] : null;
   const headline = sat ? ofTheDay(sat.headlines) : days == null ? 'Make room for the CA you are becoming.' : days > 0 ? `${days} days to go. You have got this.` : days === 0 ? 'It is exam day. Breathe. You prepared for this.' : 'Exam done! Time to set the next target.';
@@ -29,6 +53,7 @@ function heroHtml() {
     <div class="muted">${sat ? sat.note : 'Plans, papers, habits and focus in one cosy place.'}</div>
     <div class="slogan">${sat ? sat.slogan : 'I think I can, I know I can.'}</div>
     ${days == null ? '<a class="btn primary mt" href="#settings">Set your exam date</a>' : ''}
+    ${info.type === DAY.BCOM ? bcomNote(info) : ''}
     ${upcomingNote(today)}
   </div>`;
 }
@@ -53,13 +78,14 @@ function owlCorner() {
 export function render(el) {
   const s = store.state;
   const today = todayKey();
-  if (dayMode(today) === SUNDAY) return renderSunday(el);
+  const info = dayInfoFor(today);
+  if (isRestSunday(info, today)) return renderSunday(el);
   const tt = tasksOn(today);
   const done = doneCount(tt);
   const habits = weekHabits();
   const habitsToday = habitTotals([today]);
   const mins = minutesOn(today);
-  const goalHours = goalHoursFor(today);
+  const goalHours = info.goal;
   const goalMins = goalHours * 60;
   const syl = syllabusPct();
   const top3 = tt.filter((t) => t.top3);
