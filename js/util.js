@@ -136,6 +136,23 @@ function runUndo() {
   fn?.();
 }
 
+/** Copy text to the clipboard. Falls back to a hidden textarea where the async API is blocked. Resolves true when it worked. */
+export async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const box = Object.assign(document.createElement('textarea'), { value: text });
+    box.setAttribute('readonly', '');
+    box.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(box);
+    box.select();
+    const ok = document.execCommand('copy');
+    box.remove();
+    return ok;
+  }
+}
+
 /** Save a JSON backup file, e.g. ca-atelier-backup-2026-11-24.json. */
 export function downloadBackup(json, label = 'backup') {
   const blob = new Blob([json], { type: 'application/json' });

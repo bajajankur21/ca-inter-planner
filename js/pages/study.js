@@ -19,6 +19,10 @@ function chapterMeta(c) {
   if (c.weight === 'high') bits.push('<span class="tag hot">High priority</span>');
   if (c.confidence) bits.push(`<span class="tag conf-${esc(c.confidence)}">${esc(label(CONFIDENCE, c.confidence))}</span>`);
   if (c.qAttempted) bits.push(`Q bank ${c.qCorrect || 0}/${c.qAttempted}`);
+  const doubts = store.state.doubts.filter((d) => d.chapter === c.id && !d.resolved).length;
+  const mistakes = store.state.mistakes.filter((m) => m.chapter === c.id && !m.revised).length;
+  if (doubts) bits.push(`<a href="#doubts">${doubts} open doubt${doubts === 1 ? '' : 's'}</a>`);
+  if (mistakes) bits.push(`<a href="#doubts">${mistakes} mistake${mistakes === 1 ? '' : 's'} to revise</a>`);
   const next = nextRevisionOf(c);
   if (next?.due) bits.push(`Next: ${esc(STAGES.find((s) => s.key === next.stage).short)} ${esc(fmt(next.due, { weekday: 'short', day: 'numeric', month: 'short' }))}`);
   return bits.length ? `<small class="chapter-meta">${bits.join(' · ')}</small>` : '';
