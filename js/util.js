@@ -71,6 +71,7 @@ const ICONS = {
   left: 'M15 18l-6-6 6-6',
   right: 'M9 18l6-6-6-6',
   plus: 'M12 5v14M5 12h14',
+  send: 'M21 3L3 11l7 3 3 7zM10 14L21 3',
   x: 'M6 6l12 12M18 6L6 18',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
   image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
@@ -155,8 +156,12 @@ export async function copyText(text) {
 
 /** Save a JSON backup file, e.g. ca-atelier-backup-2026-11-24.json. */
 export function downloadBackup(json, label = 'backup') {
-  const blob = new Blob([json], { type: 'application/json' });
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `ca-atelier-${label}-${todayKey()}.json` });
+  downloadFile(json, `ca-atelier-${label}-${todayKey()}.json`, 'application/json');
+}
+
+/** Save any text as a file the browser downloads. */
+export function downloadFile(content, filename, type = 'text/plain') {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([content], { type })), download: filename });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

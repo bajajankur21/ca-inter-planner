@@ -52,3 +52,14 @@ h3 .count.soft{background:var(--pinkbg);color:var(--pink-ink)}
 .btn.status-revising{background:var(--yellow);color:var(--ink)}
 .btn.status-done{background:var(--good-bg);color:var(--good-ink);border-color:var(--good)}
 .bcom-card{border-left:3px solid var(--c-caramel)}
+
+/* Share with Muse */
+.muse-card{border-left:3px solid var(--c-lav)}
+.muse-note{margin:8px 0;padding:10px 14px;border-left:3px solid var(--pink);background:var(--pinkbg);border-radius:8px;white-space:pre-wrap}
+.muse-cats{border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:8px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px 12px}
+.muse-cats legend{padding:0 6px;font-weight:600}
+.muse-cats .dim{opacity:.5}
+#musePreview{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;resize:vertical}
+.muse-rows{display:grid;gap:10px;max-height:60vh;overflow:auto}
+.muse-row{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.muse-row.warn{border-color:var(--yellow);background:var(--warn-bg,transparent)}

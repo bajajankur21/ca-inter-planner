@@ -1,6 +1,7 @@
 // "Revisions due" card (dashboard + papers page) and the revision actions. Rules: revision.js. Wording stays gentle:
 // a revision from an earlier day is "waiting for you", never "overdue" or "missed".
 import { store } from './store.js';
+import { shareButton } from './museUi.js';
 import { esc, fmt, todayKey, field, openModal, onAction, toast } from './util.js';
 import { STAGES, revisionBuckets, dayInfoFor, studyDayFrom } from './stats.js';
 
@@ -31,7 +32,7 @@ export function revisionCard({ span = 's12', compact = false } = {}) {
     : nothing ? '<p class="muted">Nothing due today. Tick "Lecture" on a chapter and Revision 1, 2 and 3 get planned automatically.</p>' : '';
   return `<div class="card ${esc(span)} rev-card">
     <div class="spread"><h3>Revisions due today ${due.length ? `<span class="count soft">${due.length}</span>` : ''}</h3>
-      ${compact ? '<a class="btn small" href="#study">All revisions</a>' : ''}</div>
+      ${compact ? '<a class="btn small" href="#study">All revisions</a>' : `<div class="row">${shareButton('revisions', { label: 'Share revisions with Muse' })}${shareButton('progress', { label: 'Share progress with Muse' })}</div>`}</div>
     ${restNote}
     ${info.studyOff ? '' : `<div class="list">${due.map((r) => revRow(r)).join('')}</div>`}
     ${!info.studyOff && waiting.length ? `<h4 class="mt">From earlier days <small class="muted">(no stress, pick them up when you can)</small></h4>

@@ -118,7 +118,10 @@ export function sanitizeState(raw, base, newId) {
     ...(raw.trash !== undefined && { trash: each(raw.trash, trashEntry).filter((e) => e !== null) }),
     ...(raw.muse !== undefined && { muse: isObject(raw.muse) ? fields(raw.muse, {
       noteDate: date,
-      share: (v) => (v == null ? v : isObject(v) ? fields(v, { preset: token('today'), from: date, to: date }) : fix(null)),
+      share: (v) => (v == null ? v : isObject(v) ? fields(v, {
+        preset: token('today'), from: date, to: date,
+        cats: (c) => (isObject(c) ? Object.fromEntries(Object.entries(c).filter(([k, on]) => (TOKEN.test(k) && typeof on === 'boolean') || fix(false))) : fix({})),
+      }) : fix(null)),
     }) : fix({ note: '', noteDate: '', share: null }) }),
   };
   return { state, repairs };

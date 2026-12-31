@@ -12,6 +12,7 @@ import { occasionHero, upcomingNote } from '../occasions.js';
 import { renderSunday } from './sunday.js';
 import { revisionCard } from '../revisionCard.js';
 import { nextTaskCard, setupCard } from '../todayCards.js';
+import { museCard } from '../museUi.js';
 import { bcomCountdownCard } from './bcom.js';
 
 const TITLES = { [DAY.EXAM]: 'Exam day. You prepared for this.', [DAY.BCOM]: 'B.Com first, CA can wait a little.' };
@@ -99,6 +100,7 @@ export function render(el) {
     ${setupCard()}
     ${bcomCountdownCard()}
     ${nextTaskCard()}
+    ${museCard()}
     ${metric(ring(pct(done, tt.length), `${pct(done, tt.length)}%`), `${done}/${tt.length}`, "Today's tasks")}
     ${metric(ring(habitsToday.pct, `${habitsToday.pct}%`, { color: 'var(--c-sage)' }), `${habitsToday.done}/${habits.length}`, 'Habits today')}
     ${metric(ring(pct(mins, goalMins), hoursLabel(mins), { color: 'var(--c-lav)' }), hoursLabel(mins), goalHours > 0 ? `Focus today, goal ${goalHours}h` : 'Focus today, no study target')}

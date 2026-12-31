@@ -1,5 +1,6 @@
 // Settings, profile, sync and backup.
 import { store } from '../store.js';
+import { shareButton } from '../museUi.js';
 import { esc, options, toast, undoToast, onAction, onChange, icon, downloadBackup, fmt, dateKey } from '../util.js';
 import { LIMITS, setLengths } from '../focusTimer.js';
 import { invalidate as rebuildFocusRoom } from './focus.js';
@@ -42,6 +43,10 @@ export function render(el) {
         <button class="btn" data-act="sync-forget" data-sync-when="in">Sign out and remove from this device</button>
       </div>
       <p class="muted" data-sync-when="in">On a shared or borrowed computer, use "remove from this device": your planner stays in your Google account.</p>
+    </div>
+    <div class="card s12"><h3>Muse</h3>
+      <p class="muted">Copy your plan or progress to paste into your chat with Muse, and bring her plan back in. You choose exactly what is shared, and nothing is sent anywhere by the app.</p>
+      <div class="row">${shareButton('', { label: 'Share with Muse' })}<button class="btn" data-act="muse-import">Import Muse plan</button><button class="btn" data-act="muse-note">Paste Muse's note</button></div>
     </div>
     <div class="card s12"><h3>Backup &amp; restore</h3>
       <p class="muted">The planner is always saved in this browser, and in your Google account once you sign in.

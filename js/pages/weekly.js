@@ -1,5 +1,6 @@
 // Week at a glance: hour-by-day time blocks, weekly donut, priority lists.
 import { store } from '../store.js';
+import { shareButton } from '../museUi.js';
 import { view, rerender } from '../router.js';
 import { esc, ring, barRow, empty, pct, todayKey, addDays, weekDays, fmt, hourLabel, hhmm, icon, onAction } from '../util.js';
 import { tasksIn, doneCount, taskRow, taskChip, addTaskBtn, PRIORITIES, byPriority } from '../tasks.js';
@@ -39,7 +40,7 @@ export function render(el) {
         ${barRow('Habits', habits.pct, 'var(--c-sage)')}
         ${barRow('Top 3', pct(doneCount(top3), top3.length), 'var(--c-caramel)')}
       </div>
-      <button class="btn mt" data-act="week-today">This week</button>
+      <div class="row mt"><button class="btn" data-act="week-today">This week</button>${days.includes(todayKey()) ? shareButton('week') : shareButton('', { from: days[0], to: days[6] })}</div>
       ${PRIORITIES.map(([k, label]) => {
         const list = tasks.filter((t) => t.priority === k).sort(byPriority);
         return `<h4><span class="dot prio-${esc(k)}"></span> ${label} (${list.length})</h4><div class="list">${list.length ? list.map((t) => taskRow(t, { showDate: true })).join('') : empty('Nothing here')}</div>`;

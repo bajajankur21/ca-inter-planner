@@ -1,5 +1,6 @@
 // Daily planner: time blocks, top 3, to-do, mood, sleep, water, meals, workout, notes.
 import { store } from '../store.js';
+import { shareButton } from '../museUi.js';
 import { view, rerender } from '../router.js';
 import { esc, ring, empty, pct, todayKey, addDays, fmt, monthGrid, weekdayLabels, hourLabel, hhmm, icon, options, onAction, onChange } from '../util.js';
 import { tasksOn, doneCount, taskRow, taskChip, addTaskBtn } from '../tasks.js';
@@ -61,7 +62,7 @@ export function render(el) {
     </div>
 
     <div class="card s5">
-      <div class="spread"><h3>Time blocks</h3><button class="btn primary" data-act="task-new" data-date="${esc(date)}">${icon('plus')} Task</button></div>
+      <div class="spread"><h3>Time blocks</h3><div class="row">${shareButton('', { from: date })}<button class="btn primary" data-act="task-new" data-date="${esc(date)}">${icon('plus')} Task</button></div></div>
       <h4>To-do (anytime)</h4>
       <div class="list">${untimed.length ? untimed.map((t) => taskRow(t)).join('') : empty('Tasks without a time land here.')}</div>
       <h4>Schedule</h4>
