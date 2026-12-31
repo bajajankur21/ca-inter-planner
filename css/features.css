@@ -19,3 +19,18 @@
 .toast.show:has(button){pointer-events:auto}
 .toast{display:flex;align-items:center;gap:10px}
 .toast .btn{background:transparent;color:inherit;border-color:currentColor}
+
+/* Revisions + chapter details */
+.linkish{border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+.linkish:hover{text-decoration-color:var(--pink)}
+.chapter-meta{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.tag.hot{background:var(--danger-bg);color:var(--danger-ink)}
+.tag.conf-weak{background:var(--danger-soft);color:var(--danger-ink)}
+.tag.conf-average{background:var(--yellow);color:var(--ink)}
+.tag.conf-strong{background:var(--good-bg);color:var(--good-ink)}
+.field.tiny{width:72px;min-width:0}
+h3 .count.soft{background:var(--pinkbg);color:var(--pink-ink)}
+.rev-row{flex-wrap:wrap;border-left:3px solid var(--tone,var(--pink))}
+.rev-row .grow{min-width:180px}
+.tbl.lectures td{padding:3px 4px}
+.tbl.lectures .field{padding:6px 8px}

@@ -10,6 +10,7 @@ import { dayMode, ofTheDay, MODES, SATURDAY } from '../dayMode.js';
 import { DAY } from '../dayType.js';
 import { occasionHero, upcomingNote } from '../occasions.js';
 import { renderSunday } from './sunday.js';
+import { revisionCard } from '../revisionCard.js';
 
 const TITLES = { [DAY.EXAM]: 'Exam day. You prepared for this.', [DAY.BCOM]: 'B.Com first, CA can wait a little.' };
 // Each day type gets its own title; app.js calls this on every render.
@@ -105,6 +106,7 @@ export function render(el) {
     <div class="card s7"><div class="spread"><h3>Today's schedule</h3><button class="btn" data-act="open-day" data-date="${esc(today)}">Open daily planner</button></div>
       <div class="list">${tt.length ? tt.map((t) => taskRow(t)).join('') : empty('Nothing planned yet. Add a task from the + button above.')}</div>
     </div>
+    ${revisionCard({ compact: true })}
 
     <div class="card s4"><h3>This week</h3><div class="weekstrip">${weekStrip(today)}</div></div>
     <div class="card s4"><div class="spread"><h3>Habit check-in</h3><a class="btn" href="#habits">Tracker</a></div>

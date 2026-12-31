@@ -1,19 +1,36 @@
 // CA Inter papers: chapter-wise tracker (lecture, notes, three revisions, question bank, weekly test) and exam countdown.
 import { store } from '../store.js';
-import { esc, ring, bar, empty, field, openModal, onAction, onChange, uid, toast, icon } from '../util.js';
-import { STAGES, paperPct, stagePct, syllabusPct, minutesForPaper, hoursLabel, daysToExam } from '../stats.js';
+import { esc, ring, bar, empty, field, openModal, onAction, onChange, uid, toast, icon, fmt } from '../util.js';
+import { STAGES, paperPct, stagePct, syllabusPct, minutesForPaper, hoursLabel, daysToExam, lectureShare, nextRevisionOf } from '../stats.js';
 import { moveToTrash } from '../trash.js';
+import { revisionCard, markStage } from '../revisionCard.js';
+import { CONFIDENCE } from '../chapterDetails.js';
 
 export const title = 'Every chapter, every revision.';
 
 const findPaper = (s, id) => s.papers.find((p) => p.id === id);
+const label = (pairs, key) => pairs.find(([k]) => k === key)?.[1] ?? '';
+
+/** One line under the chapter name: lectures watched, priority, feel, question bank and the next revision. */
+function chapterMeta(c) {
+  const bits = [];
+  const lectures = c.lectures || [];
+  if (lectures.length) bits.push(`${lectures.filter((l) => l.watched >= 100).length}/${lectures.length} lectures (${Math.round(lectureShare(c) * 100)}%)`);
+  if (c.weight === 'high') bits.push('<span class="tag hot">High priority</span>');
+  if (c.confidence) bits.push(`<span class="tag conf-${esc(c.confidence)}">${esc(label(CONFIDENCE, c.confidence))}</span>`);
+  if (c.qAttempted) bits.push(`Q bank ${c.qCorrect || 0}/${c.qAttempted}`);
+  const next = nextRevisionOf(c);
+  if (next?.due) bits.push(`Next: ${esc(STAGES.find((s) => s.key === next.stage).short)} ${esc(fmt(next.due, { weekday: 'short', day: 'numeric', month: 'short' }))}`);
+  return bits.length ? `<small class="chapter-meta">${bits.join(' · ')}</small>` : '';
+}
 
 function paperCard(p) {
   const progress = paperPct(p);
+  const ref = (c) => `data-id="${esc(p.id)}" data-k="${esc(c.id)}"`;
   const rows = p.chapters.map((c) => `<tr>
-      <td class="wide">${esc(c.name)}</td>
+      <td class="wide"><button class="linkish" data-act="chapter-details" ${ref(c)}>${esc(c.name)}</button>${chapterMeta(c)}</td>
       ${STAGES.map((st) => `<td><input type="checkbox" data-change="chapter-mark" data-id="${esc(p.id)}" data-k="${esc(c.id)}:${esc(st.key)}" ${c.marks?.[st.key] ? 'checked' : ''} aria-label="${esc(st.name)}: ${esc(c.name)}"></td>`).join('')}
-      <td><button class="icon-btn" data-act="chapter-del" data-id="${esc(p.id)}" data-k="${esc(c.id)}" aria-label="Remove ${esc(c.name)}">${icon('x')}</button></td>
+      <td><button class="icon-btn" data-act="chapter-del" ${ref(c)} aria-label="Remove ${esc(c.name)}">${icon('x')}</button></td>
     </tr>`).join('');
   return `<div class="card s6 paper" style="--tone:${esc(p.color)}">
     <div class="paper-head">
@@ -48,7 +65,9 @@ export function render(el) {
     </div>
     <div class="card s12"><h3>What each column means</h3>
       <dl class="stagekey">${STAGES.map((st) => `<div><dt>${esc(st.name)}${st.short !== st.name ? ` <span class="tag">${esc(st.short)}</span>` : ''}</dt><dd>${esc(st.does)}</dd></div>`).join('')}</dl>
+      <p class="muted small">Tap a chapter's name for its lectures, question bank, priority and how it feels.</p>
     </div>
+    ${revisionCard()}
   </div>
   ${groups.map((g) => `<div class="sect"><h3>${esc(g)}</h3></div><div class="grid">${s.papers.filter((p) => p.group === g).map(paperCard).join('')}</div>`).join('')}`;
 }
@@ -56,7 +75,7 @@ export function render(el) {
 function addChapters(paperId, names) {
   const clean = names.map((n) => n.trim()).filter(Boolean);
   if (!clean.length) return;
-  store.update((s) => findPaper(s, paperId).chapters.push(...clean.map((name) => ({ id: uid(), name, marks: {} }))));
+  store.update((s) => findPaper(s, paperId).chapters.push(...clean.map((name) => ({ id: uid(), name, marks: {}, weight: 'medium' }))));
   toast(`${clean.length} chapter${clean.length > 1 ? 's' : ''} added`);
 }
 
@@ -73,5 +92,5 @@ onAction('chapter-del', (el) => moveToTrash('chapter', el.dataset.k, el.dataset.
 onChange('chapter-mark', (el) => store.update((s) => {
   const [chapterId, stage] = el.dataset.k.split(':');
   const chapter = findPaper(s, el.dataset.id).chapters.find((c) => c.id === chapterId);
-  chapter.marks = { ...chapter.marks, [stage]: el.checked };
+  markStage(chapter, stage, el.checked);
 }));
